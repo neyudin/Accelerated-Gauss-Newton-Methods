@@ -1,0 +1,149 @@
+\section{Introduction}
+\label{sec:intro}
+
+Many fitting problems in machine learning and scientific computing are compositions
+\begin{equation}\label{eq:problem}
+ \min_{x\in\R^{n}}\ f(x)=\phi\bigl(F(x)\bigr)+g(x),
+\end{equation}
+where $F:\R^{n}\to\R^{m}$ is a smooth map with Jacobian $J$, $\phi$ is a convex Lipschitz loss and $g$ is a
+convex regularizer. Systems of nonlinear equations and nonlinear least squares in residual-norm form
+($\phi=\norm{\cdot}$, $g=0$), robust regression ($\phi=\norm{\cdot}_1$), minimax problems, Bellman
+equations and $\ell_1$-regularized classification all have this form. The Gauss--Newton (GN) method,
+in this generality also called the prox-linear method \citep{burke1995gauss,lewis2016proximal,
+drusvyatskiy2019efficiency}, keeps $\phi$ and $g$ and linearizes only $F$:
+\begin{equation}\label{eq:gn-step}
+\begin{split}
+ x^{+}=\argmin_{z}\Bigl\{&\phi\bigl(F(x)+J(x)(z-x)\bigr)+g(z)\\
+ &+\frac H2\norm{z-x}^{2}\Bigr\}.
+\end{split}
+\end{equation}
+A step needs one \emph{linearization}, the pair $(F(x),J(x))$, which is usually the expensive part of
+the computation. We therefore measure complexity by the number of linearizations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_iteration.pdf}
+\caption{One iteration of the proposed methods. The extrapolated point $y_k$ lies between the
+iterate $x_{k-1}$ and the auxiliary point $v_{k-1}$, which carries the momentum. If $y_k$ is not
+worse than $x_{k-1}$ (left), the GN step is taken from $y_k$; otherwise (right) a GN step from
+$x_{k-1}$ is taken. In both cases the new iterate is at least as good as a GN step from a point that is
+not worse than $x_{k-1}$.}
+\label{fig:iteration}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{The results at a glance. Here $\eF$ and $\eJ$ bound the errors of the residual and the
+Jacobian, $\kappa$ is the constant of \cref{def:leb} (for a system $F(x)=0$: a lower bound on the
+singular values of the Jacobian), and $t\in(1,2]$ is the order of the finite moment of the noise.}
+\label{tab:overview}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.118\textwidth}>{\raggedright\arraybackslash}p{0.262\textwidth}>{\raggedright\arraybackslash}p{0.272\textwidth}>{\raggedright\arraybackslash}p{0.265\textwidth}@{}}
+\toprule
+ & \textbf{Known before} & \textbf{This paper} & \textbf{Obstacle and idea}\\
+\midrule
+\textbf{Exact linearizations} (\cref{sec:guarantees}) &
+GN: optimal for stationarity and on nondegenerate systems. Accelerated prox-linear: optimal on
+convex-like problems. &
+One method, \algname{AGN}, within a constant factor of the lower bounds of \cref{tab:det} (last
+column: with restarts), without knowing $L$ (\cref{thm:transfer,thm:accel,thm:restart}). &
+A momentum step need not descend. Comparing $f(y_k)$ with $f(x_{k-1})$ restores the one-step
+bounds; acceleration needs only $f(x_k)$.\\
+\midrule
+\textbf{Inexact linearizations} (\cref{sec:inexact}) &
+One accuracy level $\delta$ for the whole model, which accelerated methods accumulate as $O(N\delta)$
+over $N$ iterations. &
+$\eF$ enters linearly, $\eJ$ only squared or times a step length, necessarily so. Near a
+nondegenerate root a \emph{fixed} $\eJ<\kappa/2$ suffices (\cref{thm:inexact}). &
+Descent arguments leave a floor of order $\eJ^{2}/L$. A bound on the length of the inexact step
+removes it (\cref{lem:nd-step}).\\
+\midrule
+\textbf{Sampled linearizations at a root} (\cref{sec:root}) &
+Stochastic approximation: the order $\sigma_F^{2}/\eps^{2}$ asymptotically, for light tails, with one
+Jacobian sample per residual sample. &
+For every $t$: $O\bigl((\sigma_F/\eps)^{\frac{t}{t-1}}\log\frac1\delta\bigr)$ residual samples as
+$\eps\to0$, optimal up to a constant factor, and $O(\log\frac1\eps)$ Jacobian batches
+(\cref{thm:root}). &
+Residual batches grow geometrically, the Jacobian batch stays fixed, and the largest batches use
+the fewest blocks.\\
+\midrule
+\textbf{Hidden convexity} (\cref{sec:hidden}) &
+Projected (sub)gradient methods: $\widetilde O(\eps^{-3})$ steps, and $\widetilde O(\eps^{-1})$ under
+hidden strong convexity. &
+GN with exact linearizations: $O(\eps^{-1})$, linear under hidden strong convexity, quadratic at the
+end under hidden sharpness (\cref{prop:hidden}). &
+The preimage of a segment in the hidden variables replaces the error-bound point of the one-step
+argument.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Two regimes, two methods.} What is known about \eqref{eq:gn-step} depends on the regime.
+Let $L$ be the Lipschitz constant of $J$, $\Delta=f(x_0)-\fstar$ the initial gap and $R$ the distance
+from $x_0$ to the solution set.
+
+\emph{Nondegenerate regime.} For a system $F(x)=0$ whose Jacobian has smallest singular value at
+least $\kappa$, the GN method needs about $\frac{L\Delta}{\kappa^{2}}$ steps to come close to a root and
+then converges quadratically \citep{nesterov2007modified}. No method of \emph{GN type}, that is, no
+method whose iterates stay in the span of the rows of the observed Jacobians, can improve on this by
+more than a constant factor \citep{yudin2026optimal}.
+
+\emph{Convex-like regime.} If the linearized model never exceeds the objective, as for an affine
+map $F$, the GN method is slow: it needs about $\frac{LR^{2}}{\eps}$ steps. Momentum repairs this.
+The accelerated prox-linear method of \citet{drusvyatskiy2019efficiency} needs about
+$\sqrt{LR^{2}/\eps}$ steps, which is optimal.
+
+Each method fails in the other regime. The plain method is slow on convex-like problems. The
+accelerated method has no guarantee on nondegenerate systems: its extrapolated points can increase
+$f$, and in practice it loses the quadratic convergence (\cref{fig:regimes}c). Without knowing the
+regime, or when it changes on the way, one has to choose.
+
+\paragraph{This paper: one comparison is enough.} We show that the choice is unnecessary. Our
+method, \algname{AGN}, uses the extrapolation of the accelerated prox-linear method and adds one
+comparison of two objective values per iteration (\cref{fig:iteration}). If the extrapolated point
+is not worse than the current iterate, $f(y_k)\le f(x_{k-1})$, the method takes the accelerated step
+from $y_k$. Otherwise it also takes a plain GN step from $x_{k-1}$ and keeps the better of the two
+points. A cheaper variant, \algname{AGN-R}, drops the momentum in the second case and uses one
+linearization per iteration. Both methods estimate $L$ by backtracking.
+
+\paragraph{Results.} \Cref{tab:overview} states our results next to what was known and names the
+idea behind each of them; \cref{tab:det} gives the rates for exact linearizations. Formal proofs in
+Lean~4 accompany the paper (\cref{app:lean}).
+
+\begin{table*}[t]
+\caption{Iterations that guarantee the goal with exact linearizations and a known $L$; with
+backtracking, the bounds of our row hold with $2L$ in place of $L$. Every method uses one
+linearization per iteration, \algname{AGN} at most two. $B$ is the diameter of $\dom g$, $\kappa$
+the constant of \cref{def:leb}, and $\ell\ell$ a term of at most
+$\log_2\log_2\frac{2\kappa^{2}}{L\eps}+2$. The lower bounds are for methods of GN type
+\citep{yudin2026optimal}.}
+\label{tab:det}
+\centering\small
+\renewcommand{\arraystretch}{1.36}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.55cm}cccc@{}}
+\toprule
+ & \textbf{Any problem} & \textbf{Error bound $\kappa$} & \textbf{Convex-like} & \textbf{Convex-like and sharp}\\[-5pt]
+ & stationarity $\norm{G_L(x)}\le\eps$ & $f(x)-\fstar\le\eps$ & $f(x)-\fstar\le\eps$ & $f(x)-\fstar\le\eps$, \ $\fstar$ known\\
+\midrule
+GN (prox-linear)$^{\,a}$ & $\dfrac{2L\Delta}{\eps^{2}}$ & $\dfrac{2L\Delta}{\kappa^{2}}+\ell\ell$ & $\dfrac{LR^{2}}{2\eps}$ & $\dfrac{2L\Delta}{\kappa^{2}}+\ell\ell$\\
+Accelerated prox-linear$^{\,b}$ & $O\Bigl(\dfrac{L^{2}B^{2}}{\eps^{2}}\Bigr)$ & no bound known & $\sqrt{\dfrac{2LR^{2}}{\eps}}$ & $(4+2\sqrt2)\sqrt{\dfrac{L\Delta}{\kappa^{2}}}+\ell\ell$\\
+\midrule
+\textbf{This paper} (\algname{AGN})$^{\,c}$ & $\dfrac{2L\Delta}{\eps^{2}}$ & $\dfrac{2L\Delta}{\kappa^{2}}+\ell\ell$ & $\sqrt{\dfrac{2LR^{2}}{\eps}}$ & $4\sqrt2\,\sqrt{\dfrac{L\Delta}{\kappa^{2}}}+\ell\ell$\\
+\midrule
+Lower bound & $\dfrac{L\Delta}{816\,\eps^{2}}$ & $\dfrac{L\Delta}{51\,\kappa^{2}}$ & $\sqrt{\dfrac{3LR^{2}}{32\,\eps}}-1$ & $\sqrt{\dfrac{L\Delta}{6\,\kappa^{2}}}$\\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{\textwidth}{\raggedright\footnotesize $^{a}$\,\citet{nesterov2007modified,
+drusvyatskiy2019efficiency,yudin2026optimal}. \ $^{b}$\,\citet{drusvyatskiy2019efficiency} for the
+first and third columns (the latter with a constant larger than $L$); \citet{yudin2026optimal} for
+the stated constants of the third column and, with restarts, of the fourth. \ $^{c}$\,\cref{thm:transfer,thm:accel,thm:restart}; the fourth column uses restarts, and \algname{AGN-R} attains the
+first two columns with one linearization per iteration. The lower bound of the second column holds
+already for nondegenerate systems, that of the fourth is for the accuracy $\eps=\Delta/7$.}
+\end{table*}
+
+\paragraph{Related work.} Safeguards that compare an extrapolated point with a plain step are
+classical for proximal gradient methods \citep{beck2009fast,li2015accelerated}. New here is what the
+comparison transfers: the whole one-step theory of the GN method, including its quadratic
+convergence. \Cref{app:related} gives a detailed comparison.

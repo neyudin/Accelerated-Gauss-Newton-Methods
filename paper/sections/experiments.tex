@@ -1,0 +1,25 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We count linearizations and compare with the GN method, the accelerated prox-linear method
+\citep{drusvyatskiy2019efficiency} and MINPACK's Levenberg--Marquardt code
+\citep{more1978levenberg}; \cref{app:experiments} has the protocol and all results.
+The code of the experiments is in the GitHub repository\footnote{\url{https://github.com/neyudin/Accelerated-Gauss-Newton-Methods}}.
+
+\paragraph{Two regimes (\cref{fig:regimes}).} On the worst-case convex-like instance, the relative
+gap after $1000$ linearizations is $5.7\cdot10^{-3}$ for the GN method and $8\cdot10^{-6}$ for
+\algname{AGN}. On real data, \algname{AGN-R} reaches the relative gap $10^{-8}$ after $460$
+linearizations, the GN method after $1063$, and \algname{AGN}, whose comparison fails in almost
+every iteration, after $2112$. On the nondegenerate system GN and \algname{AGN-R} need $7$
+linearizations, \algname{AGN} $12$, and accelerated prox-linear $344$.
+
+\paragraph{Benchmark and inexact oracles.} On $27$ instances (\cref{tab:summary}), \algname{AGN-R}
+is the only method that solves all three $\ell_1$-regularized problems, and on systems and least
+squares it needs about as many linearizations as the GN method.
+\algname{AGN} pays for its second linearization: it is the method with the complete theory, and
+\algname{AGN-R} is the one we recommend in practice. In a Lotka--Volterra fit, raising the tolerance
+of the Jacobian from $10^{-10}$ to $10^{-4}$ does not change the number of linearizations, while the
+same tolerance for the residuals misses the target (\cref{thm:inexact}). With sampled
+linearizations the GN method stays within the factor $1.25$ of the error $\sigma_F/\sqrt n$ of the
+mean of all $n$ residual samples and uses $2\cdot10^{3}$ Jacobian samples where tuned stochastic
+gradient descent uses $2\cdot10^{6}$ (\cref{fig:sampling}).

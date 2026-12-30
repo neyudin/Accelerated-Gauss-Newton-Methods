@@ -1,0 +1,11 @@
+gauss done 101.5 s; best SGD: 0.1 100.0 0.012228638048389601
+student done 321.5 s; best SGD: 0.03 100.0 0.20128296852749678
+gauss    sgn_geom       final median f = 1.946e-03  nF = 5.59e+06  nJ = 2.05e+03
+gauss    sgn_equal      final median f = 1.916e-03  nF = 5.59e+06  nJ = 5.59e+06
+gauss    sgn_fixed      final median f = 1.286e-01  nF = 2.00e+05  nJ = 4.99e+04
+gauss    sgd            final median f = 1.223e-02  nF = 2.00e+06  nJ = 2.00e+06
+student  sgn_geom       final median f = 1.873e-01  nF = 1.20e+06  nJ = 1.28e+03
+student  sgn_equal      final median f = 1.876e-01  nF = 1.20e+06  nJ = 1.20e+06
+student  sgn_fixed      final median f = 1.832e+00  nF = 1.99e+05  nJ = 5.02e+04
+student  sgn_geom_mean  final median f = 1.269e-01  nF = 1.20e+06  nJ = 1.28e+03
+student  sgd            final median f = 2.013e-01  nF = 2.00e+06  nJ = 2.00e+06

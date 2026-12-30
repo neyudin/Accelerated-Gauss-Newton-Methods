@@ -1,0 +1,111 @@
+\section{Implementation and Numerical Linear Algebra}
+\label{app:implementation}
+
+This appendix describes how the subproblems are solved, how the code relates to \cref{alg:agn,alg:agnr}, and how the
+baselines are implemented. The code is in the directory \texttt{experiments/agnlib} of the supplementary material.
+
+\subsection{Euclidean residuals}
+
+For $\phi=\norm\cdot$ and $g=0$ one iteration needs the steps $\min_d\Phi_H(d)$, $\Phi_H(d)=\norm{F+Jd}+\frac H2\norm d^{2}$, for several
+curvatures: the trial curvatures of the backtracking and the curvature $M_k$ of the momentum step, which for $g=0$ is
+$V_{M,a}(y,v)=v+(T_M(y)-y)/a$. All of them come from one thin SVD $J=U\operatorname{diag}(s)V^{\T}$, computed once per
+linearization in $O(mn^{2})$ operations ($m\ge n$). Singular values below $\epsilon_{\rm mach}\max\{m,n\}s_{\max}$ are dropped. Let
+$c=U^{\T}F$ and $\varrho=\norm{F-Uc}$, the part of the residual outside $\range J$.
+
+\paragraph{Example: systems of equations.} For $\phi=\norm\cdot$ and $g=0$ write $b=F(y_k)$,
+$A=J(y_k)$ and let $d_H=-(A^{\T}A+\lambda_HI)^{-1}A^{\T}b$ be the Levenberg--Marquardt direction
+when the predicted residual is nonzero. Its damping solves $\lambda_H=H\norm{b+Ad_H}$. If the predicted residual vanishes, use the minimum-norm solution $d_H=-A^+b$ as described below. Then
+\begin{equation*}
+ z_k=y_k+d_{H_k},\qquad v_k=v_{k-1}+\frac{k+1}{2}\,d_{M_k}.
+\end{equation*}
+Both updates come from one factorization of $A$. Near a nondegenerate root the damping vanishes
+and the direction is the minimum-norm Newton correction when the zero-residual condition below holds. Far from a root the long steps of $v_k$ can overshoot,
+and the comparison detects exactly these iterations. With the explicit damping
+$\lambda_H=H\norm{b}$ of the method of three squares the same two algorithms need no scalar
+equation for the damping. We call them \algname{ATS} and \algname{ATS-R}.
+
+\emph{Ridge steps.} For $\lambda>0$ the step $d(\lambda)=-(J^{\T}J+\lambda I)^{-1}J^{\T}F=-V\operatorname{diag}\bigl(\frac{s}{s^{2}+\lambda}\bigr)c$ has the
+linearized residual norm $\ell(\lambda)=\bigl(\varrho^{2}+\norm{\lambda c/(s^{2}+\lambda)}^{2}\bigr)^{1/2}$. Both cost $O(nr)$ for rank $r$.
+
+\emph{Secular equation.} If $F+Jd\ne0$ at the minimizer, the optimality condition
+$J^{\T}(F+Jd)/\norm{F+Jd}+Hd=0$ says $d=d(H\tau)$ with $\tau=\norm{F+Jd}$, that is, $\tau$ is a root of
+\[
+ \psi(t)=\Bigl(\frac{\varrho^{2}}{t^{2}}+\Bigl\|\frac{Hc}{s^{2}+Ht}\Bigr\|^{2}\Bigr)^{1/2}-1 .
+\]
+The function $\psi$ is decreasing on $(0,\infty)$ and $\psi(\norm F)\le0$, because $\ell(\lambda)\le\norm F$. If $\varrho>0$, then
+$\psi(0+)=\infty$ and the root lies in $(0,\norm F]$. We find it by Brent's method. If $\varrho=0$ and $\norm{Hc/s^{2}}\le1$, the
+minimizer is $d=-J^{+}F$ with $F+Jd=0$: the dual vector $w=U\operatorname{diag}(H/s^{2})c$ has $\norm w\le1$ and $J^{\T}w=-Hd$. Otherwise the
+root lies in $(0,\norm F]$ again.
+
+\emph{Three squares.} The step of the method of three squares is the ridge step with $\lambda=H\norm F$. It needs no root
+finding. It is also a certified approximate minimizer of $\Phi_H$: with $\ell=\norm{F+Jd}\le\tau=\norm F$, the vector $u=(F+Jd)/\tau$
+satisfies $\norm u\le1$ and $J^{\T}u=-Hd$, so for every $w$
+\[
+ \Phi_H(d)+\frac H2\norm{w-d}^{2}\le\Phi_H(w)+\ell\Bigl(1-\frac\ell\tau\Bigr),\qquad \ell\Bigl(1-\frac\ell\tau\Bigr)\le\frac\tau4 .
+\]
+This is an inexact solve in the strong sense of \cref{def:inexact}, with an error that vanishes when $\ell=\tau$ or $\ell=0$. The
+code can refine the step by the secular equation whenever the certificate exceeds a tolerance. This option was not used in the
+reported experiments.
+
+\emph{Krylov solvers.} For large sparse $J$ the ridge steps can be computed by LSQR with damping $\sqrt\lambda$
+\citep{paige1982lsqr}. The Golub--Kahan bidiagonalization of $J$ started from $F$ does not depend on $\lambda$, so after $k$ steps
+the steps for all damping values, and hence all trial curvatures and all iterations of the secular equation, come from one
+$(k+1)\times k$ bidiagonal least-squares problem. LSMR has the same property \citep{fong2011lsmr}. A Krylov step stays in
+$\range J^{\T}$, so the methods remain of GN type. With the $\lambda$-dependent preconditioner of \cref{prop:precond}, our
+sketch-and-precondition code restarts LSQR for each curvature, with tolerances $10^{-12}$ and at most 500 iterations.
+
+\subsection{Scalar residuals with an \texorpdfstring{$\ell_1$}{l1} term}
+
+For $m=1$, $\phi\in\{\abs\cdot,\max\{\cdot,0\}\}$ and $g=\lambda\norm\cdot_1$ the subproblem
+$\min_d\phi(r+j^{\T}d)+\lambda\norm{p+d}_1+\frac H2\norm d^{2}$, with center $p$, is solved through its dual. Write $\phi(u)=\max_{\varsigma\in[\varsigma_0,1]}\varsigma u$
+with $\varsigma_0=-1$ for $\abs\cdot$ and $\varsigma_0=0$ for $\max\{\cdot,0\}$. For fixed $\varsigma$ the inner minimizer is
+$d(\varsigma)=\operatorname{soft}(p-\varsigma j/H,\lambda/H)-p$, and the derivative of the concave dual function is
+$\gamma(\varsigma)=r+j^{\T}d(\varsigma)$, a nonincreasing function. If $\gamma(1)\ge0$ the answer is $d(1)$; if $\gamma(\varsigma_0)\le0$ it is $d(\varsigma_0)$;
+otherwise the root of $\gamma$ is found by 80 bisection steps, or in closed form $\varsigma=rH/\norm j^{2}$ if $\lambda=0$. The primal minimizer is
+$d(\varsigma^{*})$ because the Lagrangian is strongly convex in $d$. For the step from $y$ the center is $p=y$. For the momentum step,
+the substitution $w=v+e/a$ turns \eqref{eq:aux} into the same problem in $e$ with curvature $M$ and center $p=av$, because
+$ag(v+e/a)=\lambda\norm{av+e}_1$. Then $v_k=v_{k-1}+e/a$.
+
+\subsection{From the algorithms to the code}
+
+\paragraph{Parameters.} In all experiments $H_0=1$, $\theta=0$ and $\sigma=10$, that is, the backtracking starts from a tenth of the last
+accepted curvature. The test \eqref{eq:test} is checked with the relative
+tolerance $10^{-13}\max\{1,\abs{\rm rhs}\}$ to absorb rounding. The starting curvature of a backtracking is floored at $10^{-12}$, and a
+trial is accepted as a safeguard when $H>10^{30}$.
+
+\paragraph{Differences from \cref{alg:agn,alg:agnr}.} We list every deviation of the code from the algorithms as stated.
+\begin{itemize}\itemsep1pt
+\item \Cref{alg:agnr}: the residual at $y$ is not evaluated at $k=1$, where $y=v=x_{i-1}$ and the comparison cannot fail. This saves one residual
+evaluation and does not change the iterates.
+\item \Cref{alg:agn}: the backtracking of the second step from $x_{k-1}$ starts from the last curvature accepted for such a step
+divided by $\sigma$ (from $H_k$ at the first such step), not from $H_k/\sigma$. Accepted curvatures stay below $\bar H$, so
+\cref{thm:transfer-general,thm:accel-general} hold unchanged. Only the trial count of \cref{lem:backtracking} for these steps changes.
+\item Sketch-and-solve (\cref{fig:sketch}) uses a fresh sketch per linearization with $l=4n$ rows and the allowance $\beta=0$, not the
+allowance of \cref{prop:sketch}. With $l=4n$, CountSketch and uniform row sampling have no worst-case embedding guarantee. These
+runs therefore illustrate the method and are not covered by \cref{prop:sketch}.
+\item Injected errors (\cref{fig:inexact}) use the allowance $\beta=2(e_{\rm abs}+e_{\rm rel}\fhat(y))/(1-e_{\rm rel})$, the bound on the value
+errors at the center and at the trial point. The Jacobian term $\eJ^{2}/(2c)$ of \cref{thm:inexact-adaptive} is omitted.
+\item The stochastic method (\cref{fig:stochastic}) is a practical variant of \cref{alg:agnr} described in \cref{app:experiments}. It
+uses geometric batch growth instead of the fixed batches of \cref{prop:batch}, a geometric median of block means instead of
+the selection rule of \cref{lem:mom} \citep{minsker2015geometric}, and small-batch increments for the values at $y_t$ and at
+trial points.
+\end{itemize}
+
+\subsection{Baselines}
+
+\algname{GN} and \algname{TS} are the prox-linear method and the method of three squares with the same backtracking as our
+methods. \algname{APL-8} is Algorithm~8 of \citet{drusvyatskiy2019efficiency} with the fixed curvature $\tilde\mu=2L$, run only when a
+Lipschitz constant $L$ is known for the instance. Its iterates $x_k=y_k+d_k$ are not safeguarded. \algname{APL-12} is their
+Algorithm~12 with the backtracking of Algorithm~11, step curvature $\mu=1/(\alpha t)$ and test curvature $1/t=\alpha\mu$, $\alpha=\eta=\frac12$
+(our $\theta=1-\alpha$). Its step size only decreases, so its curvature never decreases. \algname{LM} is MINPACK's \texttt{lmder}
+through \texttt{scipy.optimize.least\_squares(method="lm")} with the analytic Jacobian, tolerances $10^{-15}$ and at most $100$
+residual evaluations per allowed linearization. Its trace records the best residual norm after every residual evaluation and
+counts Jacobian evaluations as linearizations. LM applies only to Euclidean residuals.
+
+\subsection{Cost per linearization}
+
+With a dense Jacobian the SVD costs $O(mn^{2})$, each trial step $O(nr)$ plus one residual evaluation, and the secular equation
+$O(r)$ per evaluation of $\psi$. In Python the SVD dominates the time of all GN-type methods on our dense instances, which is
+why LM, whose QR-based steps are implemented in Fortran, is faster in time on small Euclidean problems even when it needs
+more linearizations. For $m\gg n$, sketch-and-precondition replaces the SVD of $J$ by an SVD of the $l\times n$ matrix $SJ$ and
+$O(\log\frac1{\rm tol})$ products with $J$ and $J^{\T}$ (\cref{prop:precond}).

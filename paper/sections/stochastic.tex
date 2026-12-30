@@ -1,0 +1,97 @@
+\section{Sampled Linearizations and Hidden Convexity}
+\label{sec:stochastic}
+
+Let $F=\E_\zeta F(\cdot,\zeta)$ and $J=\E_\zeta J(\cdot,\zeta)$, and let a linearization be estimated
+from independent samples of the residual and of the Jacobian. We assume only a moment of order
+$t\in(1,2]$:
+\begin{equation}\label{eq:moments}
+\begin{split}
+ \E\norm{F(x,\zeta)-F(x)}^{t}&\le\sigma_F^{t},\\
+ \E\norm{J(x,\zeta)-J(x)}_{\rm F}^{t}&\le\sigma_J^{t}.
+\end{split}
+\end{equation}
+For $t=2$ this is a bounded variance, and $t<2$ allows heavy tails. A \emph{median-of-means}
+estimate from $k$ blocks of $b$ samples has error at most $6\cdot8^{1/t}\sigma\,b^{-(1-1/t)}$ with
+probability at least $1-2^{-k/2}$ (\cref{lem:mom}). An accuracy $e$ thus costs of the order of
+\begin{equation}\label{eq:price}
+ \Bigl(\frac{\sigma}{e}\Bigr)^{\frac{t}{t-1}}\ \text{samples},\qquad\text{that is }\frac{\sigma^{2}}{e^{2}}\text{ for }t=2,
+\end{equation}
+and the accuracies of \cref{sec:inexact} translate directly into batch sizes. For stationary points
+and $t=2$ this gives the sample counts of mini-batch stochastic GN methods
+\citep{trandinh2020stochastic}; we add heavy tails and high probability (\cref{prop:batch}).
+
+\subsection{Roots of nondegenerate systems: an optimal method}
+\label{sec:root}
+
+Near a nondegenerate root the situation is better, because \eqref{eq:nd-local} applies: the
+residual accuracy only has to follow the current residual, and the Jacobian accuracy may stay
+fixed. Consider the GN method with curvature $2L$ and the following schedule. The Jacobian is
+estimated to the accuracy $\frac{\kappa}{10}$. The residual is estimated to the accuracy
+$\frac{\kappa^{2}}{200L}$ until the guaranteed bound on $\norm{F(x_k)}$ has dropped to
+$\frac{\kappa^{2}}{12L}$, and afterwards to $\frac1{16}$ of this bound, which halves in every
+iteration. All estimates are medians of means (\cref{app:root}).
+
+\begin{theorem}[Sampled linearizations at a root]\label{thm:root}
+Let $g=0$ and $\phi=\norm\cdot$, let $J$ be $L$-Lipschitz with $J(u)J(u)^\T\succeq\kappa^2 I$ throughout the level set of $x_0$, and let \eqref{eq:moments} hold. Supply the schedule with $\Delta=\norm{F(x_0)}$. For every $\eps>0$ and
+$\delta\in(0,\frac12)$, with probability at least
+$1-\delta$ the method above reaches $\norm{F(x)}\le\eps$ after
+\begin{equation*}
+ N\le\frac{16}{3}\cdot\frac{L\Delta}{\kappa^{2}}+\log_2\frac{\kappa^{2}}{12L\eps}+4
+\end{equation*}
+linearizations (the logarithm counts as $0$ if it is negative), and the numbers $n_F$ and $n_J$ of
+residual and Jacobian samples that it uses satisfy
+\begin{align*}
+ n_F&\le c\,\log\frac{1}{\delta}\,\Bigl(\frac{c\,\sigma_F}{\eps}\Bigr)^{\frac{t}{t-1}}\\
+ &\quad+c\,\log\frac{N}{\delta}\,\biggl[\frac{L\Delta}{\kappa^{2}}\Bigl(\frac{c\,\sigma_FL}{\kappa^{2}}\Bigr)^{\frac{t}{t-1}}+N\biggr],\\
+ n_J&\le c\,\log\frac{N}{\delta}\;N\,\biggl[\Bigl(\frac{c\,\sigma_J}{\kappa}\Bigr)^{\frac{t}{t-1}}+1\biggr],
+\end{align*}
+where $c$ is an absolute constant. If $\Delta\le\eps$, the initial point suffices and $N=n_F=n_J=0$. Conversely, for $\eps<\sigma_F/2$, every
+method that finds a point with $\norm{F(x)}\le\eps$ with probability $1-\delta$ on all such problems
+needs at least
+\begin{equation*}
+ \frac{1}{2^{\frac{t}{t-1}}}\Bigl(\frac{\sigma_F}{\eps}\Bigr)^{\frac{t}{t-1}}\log\frac1{2\delta}
+\end{equation*}
+residual samples.
+\end{theorem}
+
+\paragraph{Reading the theorem.} As $\eps\to0$ the first term of $n_F$ dominates. For
+$\delta\le\frac14$ it exceeds the lower bound by at most the factor $2c\,(2c)^{\frac{t}{t-1}}$,
+which depends only on $t$: \emph{the number of residual samples is optimal up to a constant factor,
+for every $t\in(1,2]$.} The constants $L$ and $\kappa$ enter only the second term, the cost of the
+burn-in. The Jacobian is estimated $N=O(\log\frac1\eps)$ times, each time from a number of samples
+that depends on $\eps$ only through the confidence factor $\log\frac N\delta$.
+
+\paragraph{Two ideas.} The first is the schedule: by \eqref{eq:nd-local}, halving the residual
+needs a residual estimate twice as accurate and a Jacobian estimate no more accurate than before,
+so the cost is dominated by the last residual batches. The second concerns
+confidence. A union bound over all $N$ estimates would put the factor $\log\frac N\delta$ on the
+leading term. We let the number of blocks decrease along the local phase: the early, cheap batches
+are made very reliable, and the last and largest ones use only $O(\log\frac1\delta)$ blocks.
+Averaged stochastic approximation \citep{polyak1992acceleration} has the same order
+$\sigma_F^{2}/\eps^{2}$ asymptotically for finite variance; the GN structure adds a nonasymptotic
+high-probability bound under heavy tails and logarithmically many Jacobian batches.
+
+\subsection{Hidden convexity}
+\label{sec:hidden}
+
+\begin{definition}[Hidden convexity {\citep{fatkhullin2024hidden}}]\label{def:hidden}
+Let $X=\dom g$. A hidden convex representation consists of a bijection $c:X\to c(X)$ onto a
+convex set, a convex function $\mathcal H$ on $c(X)$, and a constant $\mu_c>0$ such that
+\begin{align*}
+ &\forall x\in X,\qquad f(x)=\mathcal H(c(x)),\\
+ &\forall x,y\in X,\qquad \norm{c(x)-c(y)}\ge\mu_c\norm{x-y}.
+\end{align*}
+We assume that $\mathcal H$ attains its minimum at $c(x^*)$.
+\end{definition}
+
+In words: the problem is convex after an invertible change of variables, which the GN method need
+not know. The preimage of the segment from $c(u)$ to $c(x^{*})$ plays the role of the
+segment to the error-bound point in \eqref{eq:leb-step}, with $\norm{c(u)-c(x^{*})}/\mu_c$ in place
+of the distance $(f(u)-\fstar)/\kappa$. By the transfer principle, \cref{alg:agn,alg:agnr} then
+reach the gap $\frac{6LD^{2}}{\mu_c^{2}(N+3)}$ after $N$ iterations if $\norm{c(u)-c(x^{*})}\le D$ on
+the level set of $x_0$, converge linearly if $\mathcal H$ grows quadratically around its minimizer,
+and have the two phases of \cref{thm:transfer}(c) if it grows sharply (\cref{prop:hidden}).
+Projected (sub)gradient methods, which treat $f$ as a black box, have the bounds
+$\widetilde O(\eps^{-3})$ and, under hidden strong convexity, $\widetilde O(\eps^{-1})$
+\citep{fatkhullin2024hidden}; our oracle is stronger, exact linearizations of the composition
+(\cref{app:hidden}).

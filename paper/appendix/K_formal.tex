@@ -1,0 +1,55 @@
+\section{Formal Verification}
+\label{app:lean}
+
+The supplementary material contains formal proofs in Lean~4 \citep{moura2021lean} and
+mathlib \citep{mathlib2020}. \Cref{tab:lean} groups the proofs by result.
+The accompanying verification map gives the individual declarations.
+
+The effective domain of the penalty is represented by a convex set, with a closed epigraph for
+its restriction to that set. This also covers penalties whose effective domain is open.
+The Taylor estimate uses the feasible segment inside the neighborhood of \cref{ass:standing}.
+Separation of the epigraph gives an affine minorant, and the regularized subproblem has a
+unique solution. For sampled data, a countable dense subset of the graph of the penalty
+gives measurable approximations to the exact minimizer.
+
+The iteration estimates are stated for points satisfying the comparisons of the algorithms.
+This permits the same proof to cover both choices in the safeguard and the certified inexact
+solves. For sampled roots, the proof follows the deterministic envelope until it reaches
+the local regime. The number of samples is summed in reverse order during the local phase,
+with the last residual batch indexed first.
+
+\begin{table}[H]
+\caption{Mathematical statements checked in the supplementary development.}
+\label{tab:lean}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\toprule
+Result & Proofs \\
+\midrule
+Composite model (\cref{lem:basic,lem:pair,lem:backtracking}) &
+Taylor estimate on a feasible segment, existence and uniqueness, stationarity, curvature comparisons and the acceptance test. \\
+Transfer and acceleration (\cref{thm:transfer-general,thm:accel-general}) &
+The accepted point for each safeguard, the two error-bound regimes, the potential inequality and its weighted sum. \\
+Restarts and three squares (\cref{thm:restart-general,cor:uniform,lem:ts-defect}) &
+Stage lengths and their sum, the quadratic phase, the surrogate defect and the damping equation. \\
+Inexact linearizations (\cref{thm:inexact,thm:inexact-adaptive,cor:relative,lem:select}) &
+The comparison with any feasible point, perturbation of a surjective Jacobian, the step-length bound, accumulated errors and the selection rule. \\
+Sampled linearizations (\cref{lem:finite,lem:mom,prop:batch,prop:loopless}) &
+Finite-population variance, moments of independent sums, majority selection, confidence over successive queries and moments of the reference age. \\
+Sampled roots (\cref{lem:root-step,thm:root-general}) &
+Entry into the local regime, halving of the residual bound, integer batch sizes, failure probability and sample counts. \\
+Hidden convexity (\cref{lem:curve-hidden,prop:hidden}) &
+Comparison along the inverse image of a line segment and the bounded, quadratic-growth and sharp-growth rates. \\
+Sketching (\cref{prop:sketch,lem:gauss,prop:precond}) &
+Model distortion, tails of Gaussian row projections, the sphere covering in the intrinsic dimension and the Chebyshev bound for LSQR. \\
+Oracle lower bounds (\cref{app:lower}) &
+Simulation of a weaker oracle, mixed-error decision trees, two-point testing, blind sketches, adaptive finite-population sampling and reflection of the spherical prior. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Build.} The package specifies the Lean toolchain and the mathlib revision. From the
+repository root, \texttt{make lean-cache} fetches the compiled dependencies and \texttt{make audit}
+builds the development and checks the axioms of its declarations. Both commands use a build
+directory outside the source tree. The imported proofs of \citet{yudin2026optimal} include four
+files from LongTails \citep{tyurin2026longtails}.

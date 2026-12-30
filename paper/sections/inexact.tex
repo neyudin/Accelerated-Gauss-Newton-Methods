@@ -1,0 +1,84 @@
+\section{How Accurate Must a Linearization Be?}
+\label{sec:inexact}
+
+Residuals and Jacobians often come from numerical integration, from samples, or from a sketch.
+
+\begin{definition}[Inexact linearization]\label{def:inexact-linearization}
+At every queried $u\in\dom g$, an inexact linearization returns $(\Fhat(u),\Jhat(u))$ with
+\begin{equation}\label{eq:errors}
+ \norm{\Fhat(u)-F(u)}\le\eF,\qquad \norm{\Jhat(u)-J(u)}\le\eJ .
+\end{equation}
+For all feasible $z$, the measured model and value are
+\begin{align*}
+ \mhat_u(z)&=\phi\bigl(\Fhat(u)+\Jhat(u)(z-u)\bigr)+g(z),\\
+ \fhat(u)&=\mhat_u(u).
+\end{align*}
+\end{definition}
+
+The methods use the measured model in their steps and the measured values in their comparisons.
+We state the result for the fixed curvature $2L$; the adaptive version also covers inexact
+solutions of the subproblems (\cref{thm:inexact-adaptive}).
+
+\begin{theorem}[Inexact linearizations]\label{thm:inexact}
+Let \cref{ass:standing} hold, and run \cref{alg:agn} or \cref{alg:agnr} with the fixed curvature
+$2L$ and inexact linearizations \eqref{eq:errors}.
+\begin{parts}
+\item[(a)] \emph{Stationarity.} For every $N\ge1$,
+\begin{equation*}
+ \min_{1\le k\le N}\norm{G_{2L}(u_k)}^{2}\le\frac{8L\Delta}{N}+48L\,\eF+8\,\eJ^{2}.
+\end{equation*}
+\item[(b)] \emph{Error bound.} If \eqref{eq:leb} holds at $u$, the step $z$ from $u$ satisfies, for
+every $t\in[0,1]$,
+\begin{equation*}
+\begin{split}
+ f(z)-\fstar\le{}&\Bigl(1-t+t\,\frac{\eJ}{\kappa}\Bigr)\bigl(f(u)-\fstar\bigr)\\
+ &+\frac{Lt^{2}}{\kappa^{2}}\bigl(f(u)-\fstar\bigr)^{2}+2\eF+\frac{\eJ^{2}}{2L}.
+\end{split}
+\end{equation*}
+For a system with $\phi=\norm\cdot$, $g=0$ and $J(u)J(u)^\T\succeq\kappa^2 I$ and
+$\kappa>\eJ$, moreover,
+\begin{equation}\label{eq:nd-local}
+\begin{split}
+ \norm{F(z)}\le{}&\eF+\frac{\eJ}{\kappa-\eJ}\bigl(\norm{F(u)}+\eF\bigr)\\
+ &+\frac{L}{(\kappa-\eJ)^{2}}\bigl(\norm{F(u)}+\eF\bigr)^{2}.
+\end{split}
+\end{equation}
+\item[(c)] \emph{Convex-like problems.} Let the model be minorizing and let $B$ bound the distances
+$\norm{v_k-x^{*}}$. After $K$ iterations of \cref{alg:agn},
+\begin{equation*}
+\begin{split}
+ f(x_K)-\fstar\le{}&\frac{4LR^{2}}{(K+1)^{2}}+\frac{K+3}{3}\Bigl(4\eF+\frac{\eJ^{2}}{2L}\Bigr)\\
+ &+\frac98\,\eJ B .
+\end{split}
+\end{equation*}
+\end{parts}
+\end{theorem}
+
+\paragraph{Reading the theorem.} A residual error \emph{shifts} the model by a constant, so $\eF$
+enters every bound linearly. A Jacobian error \emph{tilts} the model, by $\eJ$ times the length of
+the step, so $\eJ$ appears either squared, when the quadratic term of the step absorbs the tilt, or
+multiplied by a distance. Three consequences follow (constants: \cref{tab:accuracy}).
+
+\emph{Stationarity.} For $\norm{G_{2L}}\le\eps$ the residual must be accurate to order $\eps^{2}/L$,
+the Jacobian only to order $\eps$.
+
+\emph{Near a nondegenerate root.} In \eqref{eq:nd-local} the Jacobian error multiplies the current
+residual. A fixed $\eJ<\kappa/2$ therefore turns the quadratic convergence into a linear one and
+leaves no floor: the final accuracy is determined by $\eF$ alone. Descent alone gives the floor of
+order $\eJ^{2}/L$ seen in the first bound of (b); it is removed by a bound on the length of the
+inexact step, $\norm{z-u}\le(\norm{F(u)}+\eF)/(\kappa-\eJ)$ (\cref{lem:nd-step}).
+
+\emph{Acceleration.} In (c) the residual errors add up over the iterations, as for every
+accelerated method with an inexact oracle \citep{devolder2014first}. The first-order effect of the
+Jacobian error does not add up.
+
+\paragraph{These accuracies are necessary.} The orders $\eF\sim\eps^{2}/L$ and $\eJ\sim\eps$ for
+stationarity, and $\eF\sim\eps$ at a root, cannot be improved (\cref{prop:necessary}): residuals of
+error $\eF$ cannot tell certain pairs of one-dimensional systems apart, and a Jacobian error $\eJ$
+can keep every method of GN type at a point with $\norm{G_M}\ge\eJ$.
+
+\paragraph{Relative errors and sketching.} If the errors are proportional to the measured quantity,
+the floors disappear at a root (\cref{cor:relative}). A sketched linearization $(SF,SJ)$ with a
+subspace embedding $S$ of distortion $\eta$ is an example: its steps satisfy the bounds of the exact
+step up to the factor $\frac{1+\eta}{1-\eta}$, so the convergence at a root stays quadratic, while
+for $\fstar>0$ a floor of order $\eta\fstar$ remains (\cref{app:sketch}).

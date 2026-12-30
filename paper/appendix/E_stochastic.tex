@@ -1,0 +1,354 @@
+\section{Proofs for Section~\ref{sec:stochastic}: Sampled Linearizations}
+\label{app:stochastic}
+
+Here $F$ and $J$ are means of samples, either over a finite population, $F=\frac1T\sum_{i\le T}F_i$, or over a
+distribution, $F=\E_\zeta F(\cdot,\zeta)$. A generic estimated quantity $Z$ is either $F(u)\in\R^{m}$ or
+$J(u)\in\R^{m\times n}$, and we measure matrices in the Frobenius norm, which bounds the spectral norm of
+\cref{def:inexact}. Both are Euclidean spaces. Residual calls estimate $F(z)$ and return
+$\fhat(z)=\phi(\Fhat(z))+g(z)$, so $\ef\le\norm{\Fhat(z)-F(z)}$ because $\phi$ is $1$-Lipschitz.
+
+\subsection{Sampling without replacement}
+
+\begin{lemma}[Finite population]\label{lem:finite}
+Let $z_1,\dots,z_T$ be points of a Euclidean space, $T\ge2$, $\bar z=\frac1T\sum_iz_i$ and $\sigma^{2}=\frac1T\sum_i\norm{z_i-\bar z}^{2}$, and let
+$S$ be a uniformly random subset of $\{1,\dots,T\}$ of size $b\in[1,T]$. Then
+\begin{equation}\label{eq:finite}
+ \E\Bigl\|\frac1b\sum_{i\in S}z_i-\bar z\Bigr\|^{2}=\frac{\sigma^{2}(T-b)}{b(T-1)} .
+\end{equation}
+In particular the mean squared error is at most $e^{2}$ if and only if
+$b\ge T\sigma^{2}/(\sigma^{2}+(T-1)e^{2})$. The right-hand side of \eqref{eq:finite} is also the minimax risk over all
+adaptive designs that observe $b$ distinct terms (\cref{prop:finite-minimax}).
+\end{lemma}
+
+\begin{proof}
+Let $w_i=z_i-\bar z$, so $\sum_iw_i=0$ and $\sum_{i\ne j}\ip{w_i}{w_j}=-\sum_i\norm{w_i}^{2}$. Since $\Prob(i\in S)=\frac bT$ and
+$\Prob(i,j\in S)=\frac{b(b-1)}{T(T-1)}$ for $i\ne j$,
+\[
+ \E\Bigl\|\frac1b\sum_{i\in S}w_i\Bigr\|^{2}=\frac1{b^{2}}\Bigl(\frac bT-\frac{b(b-1)}{T(T-1)}\Bigr)\sum_i\norm{w_i}^{2}=\frac{T-b}{b(T-1)}\cdot\frac1T\sum_i\norm{w_i}^{2}.
+\]
+The last claim is a rearrangement.
+\end{proof}
+
+For confidence bounds, draw $k$ independent blocks, each a uniformly random $b$-subset. By \cref{lem:finite} and Chebyshev's
+inequality each block mean is farther than $R=\sqrt8\,\sigma\sqrt{(T-b)/(b(T-1))}$ from $\bar z$ with probability at most $\frac18$, so
+steps (3) and (4) of the proof of \cref{lem:mom} give the radius $3R$ with probability $1-2^{-k/2}$. The radius vanishes at
+$b=T$: a full batch is exact, so the batches saturate at the number of terms. A single block drawn \emph{with} replacement has
+mean squared error $\sigma^{2}/b$ instead, which does not vanish for $b\ge T$.
+
+\subsection{Heavy tails}
+
+\begin{lemma}[Median of means]\label{lem:mom}
+Let $Z_1,\dots,Z_{kb}$ be independent copies of a random vector $Z$ in a Euclidean space with $\E\norm{Z-\E Z}^{t}\le\sigma^{t}$,
+$t\in(1,2]$, and let $k$ be odd. Let $\mu_1,\dots,\mu_k$ be the means of $k$ disjoint blocks of $b$ samples, and let $\hat\jmath$ minimize
+over $j$ the median of the $k$ numbers $\norm{\mu_j-\mu_i}$, $i\le k$ (the zero distance to itself included). Then
+\[
+ \Prob\Bigl(\norm{\mu_{\hat\jmath}-\E Z}\le6\cdot8^{1/t}\sigma b^{-(1-1/t)}\Bigr)\ge1-2^{-k/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+(1) \emph{Block moments.} Let $Y$ be a centered random vector with $\E\norm Y^{t}<\infty$ and $x$ a fixed vector. By the
+parallelogram law and the concavity of $s\mapsto s^{t/2}$,
+$\norm{x+y}^{t}+\norm{x-y}^{t}\le2\bigl(\norm x^{2}+\norm y^{2}\bigr)^{t/2}\le2\bigl(\norm x^{t}+\norm y^{t}\bigr)$ for all $y$,
+and by Jensen's inequality $\norm x^{t}=\norm{\E(x-Y)}^{t}\le\E\norm{x-Y}^{t}$. Taking expectations in the first
+inequality at $y=Y$ and subtracting the second gives
+\[
+ \E\norm{x+Y}^{t}\le\norm x^{t}+2\,\E\norm Y^{t}\le\norm x^{t}+2^{t}\,\E\norm Y^{t}.
+\]
+Conditioning on the first $i$ summands and induction over $i$ give
+$\E\norm{\sum_{i\le b}(Z_i-\E Z)}^{t}\le2^{t}b\sigma^{t}$, so $\E\norm{\mu_j-\E Z}^{t}\le2^{t}\sigma^{t}b^{1-t}$.
+
+(2) \emph{Good blocks.} If $\sigma=0$ every sample equals its mean almost surely, so the estimate is exact. For $\sigma>0$, by Markov's inequality, block $j$ is \emph{good}, $\norm{\mu_j-\E Z}<R$ with
+$R=2\cdot8^{1/t}\sigma b^{-(1-1/t)}$, with probability at least $\frac78$.
+
+(3) \emph{Selection.} Suppose at least $\frac{k+1}2$ blocks are good. For a good block $j$, at least $\frac{k+1}2$ of the distances
+$\norm{\mu_j-\mu_i}$ are below $2R$, so its median is below $2R$, and so is the median of $\hat\jmath$. Hence at least $\frac{k+1}2$ blocks
+lie within $2R$ of $\mu_{\hat\jmath}$, and one of them, say $i$, is good, because the two sets have more than $k$ elements in total.
+Then $\norm{\mu_{\hat\jmath}-\E Z}\le\norm{\mu_{\hat\jmath}-\mu_i}+\norm{\mu_i-\E Z}\le3R$.
+
+(4) \emph{Tail.} The blocks are independent, so the probability that at least $\frac{k+1}2$ of them are bad is at most
+$\binom{k}{(k+1)/2}8^{-(k+1)/2}\le2^{k}8^{-k/2}=2^{-k/2}$.
+\end{proof}
+
+With the constant $2$ in place of $2^{t}$ in step (1), the same proof gives the smaller radius
+$3\cdot16^{1/t}\sigma b^{-(1-1/t)}$. We keep the constant of the lemma for simplicity.
+
+\subsection{Stationary points: the batch rule}
+
+\paragraph{Sample counts for stationarity.}
+By the first row of \cref{tab:accuracy} and \eqref{eq:price}, batches of the sizes
+\begin{equation*}
+ b_F\asymp\Bigl(\frac{\sigma_FL}{\eps^{2}}\Bigr)^{\frac{t}{t-1}},\qquad
+ b_J\asymp\Bigl(\frac{\sigma_J}{\eps}\Bigr)^{\frac{t}{t-1}}
+\end{equation*}
+in each of $N=O(L\Delta/\eps^{2})$ linearizations give a point with $\norm{G}\le\eps$ with high
+probability (\cref{prop:batch}). The Jacobian batch is much smaller than the residual batch. For
+$t=2$ the totals are of the orders $\eps^{-6}$ and $\eps^{-4}$, as for the mini-batch stochastic GN
+method of \citet{trandinh2020stochastic}; variance reduction lowers these orders
+\citep{zhang2022stochastic}. Our contribution in this regime is the extension to heavy tails, to
+high probability and to finite sums sampled without replacement (\cref{app:stochastic}). A
+number of residual samples of the order of $b_F$ is also necessary in \emph{total} for any method
+(\cref{prop:batch}), but the optimal total remains open.
+
+\begin{proposition}[Batch rule]\label{prop:batch}
+Let the residual and Jacobian samples satisfy \eqref{eq:moments}, and let $\bar H_c$ and $c\le\bar H_c/2$ be as in
+\cref{thm:inexact-adaptive}. Run $N=\lceil8\bar H_c\Delta/\eps^{2}\rceil$ iterations of \cref{alg:agn} or
+\cref{alg:agnr} with the test \eqref{eq:test-inexact}, and let query $j$ (a linearization or a residual call) use
+fresh samples in $k_j=\lceil2\log_2(2j(j+1)/\delta)\rceil$ blocks (rounded up to an odd number) of the sizes
+\[
+ b_F\ge\Bigl(\frac{576\cdot8^{1/t}\sigma_F\bar H_c}{\eps^{2}}\Bigr)^{\frac t{t-1}},\qquad
+ b_J\ge\Bigl(\frac{6\cdot8^{1/t}\sigma_J}{\eps}\sqrt{\frac{32\bar H_c}{c}}\Bigr)^{\frac t{t-1}}.
+\]
+With probability at least $1-\delta$, both methods visit a point $u_k$ with $\norm{G_{\bar H_c}(u_k)}\le\eps$.
+Conversely, for $\eps^{2}\le\sigma_F\bar H_c/8$, every method that outputs such a point with probability $1-\delta$ on
+all affine instances uses at least
+$\log\frac1{2\delta}\big/\bigl(2\,(2(4\eps^{2}/\bar H_c)^{t}/\sigma_F^{t})^{\frac1{t-1}}\bigr)$ residual samples, which is of
+the order of $b_F\log\frac1{2\delta}$.
+\end{proposition}
+
+\begin{proof}[Proof of \cref{prop:batch}]
+\emph{Targets.} Fix the targets $\bar e_F=\frac{\eps^{2}}{96\bar H_c}$ for the errors $\eF,\ef$ of residuals and values, $\bar e_J=\eps\sqrt{c/(32\bar H_c)}$
+for the Jacobian error, $\xi^{x}\le\frac{\eps^{2}}{32\bar H_c}$ for the solver, and the allowance $\beta=2\bar e_F+\frac{\bar e_J^{2}}{2c}$.
+If $\eF,\ef\le\bar e_F$ and $\eJ\le\bar e_J$ at every query, then, with $E$ of \cref{thm:inexact-adaptive}(b) and $c\le\bar H_c/2$,
+\[
+ E+2\ef\le4\bar e_F+2\bar e_F+\frac{\bar e_J^{2}}{2c}+\frac{\bar e_J^{2}}{\bar H_c}+\xi^{x}\le\Bigl(\frac{6}{96}+\frac1{64}+\frac1{64}+\frac1{32}\Bigr)\frac{\eps^{2}}{\bar H_c}=\frac{\eps^{2}}{8\bar H_c}.
+\]
+With $N=\lceil8\bar H_c\Delta/\eps^{2}\rceil$, also $\frac\Delta N\le\frac{\eps^{2}}{8\bar H_c}$, so \cref{thm:inexact-adaptive}(b) gives
+$\min_{k\le N}\norm{G_{\bar H_c}(u_k)}^{2}\le4\bar H_c\cdot\frac{\eps^{2}}{4\bar H_c}=\eps^{2}$.
+
+\emph{Batches.} By \cref{lem:mom}, a block estimate meets the residual target $\bar e_F$ if
+$b_F\ge\bigl(576\cdot8^{1/t}\sigma_F\bar H_c/\eps^{2}\bigr)^{\frac t{t-1}}$ and the Jacobian target $\bar e_J$ if
+$b_J\ge\bigl(6\cdot8^{1/t}\sigma_J\sqrt{32\bar H_c/c}/\eps\bigr)^{\frac t{t-1}}$, each with failure probability at most $2^{-k_j/2}$. For example, $c=L$
+and $H_0\le\frac{4L}{1-\theta}$ give $\bar H_c/c=\frac4{1-\theta}$. The ratio $b_J/b_F$ is of the order of
+$(\sigma_J\eps/(\sigma_F\bar H_c))^{\frac t{t-1}}$ up to the factor $(\bar H_c/c)^{\frac{t}{2(t-1)}}$.
+
+\emph{Confidence.} Query $j$ makes at most two estimates, $F$ and $J$ at a linearization and $F$ at a residual call, with fresh
+samples. Since $k_j\ge2\log_2\frac{2j(j+1)}\delta$, each estimate fails with conditional probability at most
+$2^{-k_j/2}\le\frac{\delta}{2j(j+1)}$ given the history, so query $j$ fails with probability at most $\frac\delta{j(j+1)}$. Since $\sum_{j\ge1}\frac1{j(j+1)}=1$, all queries succeed with probability at
+least $1-\delta$, whatever their random number. On this event the
+deterministic argument above applies.
+
+\emph{Converse.} \Cref{lem:mean-lower}(b) with $M=\bar H_c$ and $a=4\eps^{2}/\bar H_c\le\sigma_F/2$ gives the lower bound
+$\log\frac1{2\delta}\big/\bigl(2(2a^{t}/\sigma_F^{t})^{1/(t-1)}\bigr)=\Omega\bigl((\sigma_F\bar H_c/\eps^{2})^{\frac t{t-1}}\log\frac1{2\delta}\bigr)$.
+\end{proof}
+
+Any upper bound $H'\ge\bar H_c$ can replace $\bar H_c$ in $N$, the targets and the batch sizes, because all terms in
+$4\bar H_c(\frac\Delta N+E+2\ef)$ then become smaller. On the same event, \cref{lem:select} with $M=\bar H_c$ selects a visited point with
+$\norm{G_{\bar H_c}}^{2}\le16\eps^{2}+40\bar H_c\bar e_F+50\bar e_J^{2}\le17.3\,\eps^{2}$, using $c\le\bar H_c/2$.
+
+\paragraph{Expected values.} If $\dom g$ lies in a convex compact set of diameter $B$, then $\norm{G_{\bar H_c}(u)}=\bar H_c\norm{T_{\bar
+H_c}(u)-u}\le\bar H_cB$ for all $u\in\dom g$. Hence, on the event of \cref{prop:batch} and off it,
+\[
+ \E\min_{k\le N}\norm{G_{\bar H_c}(u_k)}^{2}\le\eps^{2}+\delta\bar H_c^{2}B^{2}.
+\]
+The choice $\delta=\eps^{2}/(\bar H_c^{2}B^{2})$
+gives $2\eps^{2}$ at the price of a factor $\log\frac{\bar H_cB}{\eps}$ in the block counts. In the same way, $\E[f(x_N)-\fstar]$ is at most the
+high-probability bound plus $\delta\bigl(\sup_{\dom g}f-\fstar\bigr)$, and $f$ is bounded on the compact set if it is continuous there.
+
+\subsection{Roots of nondegenerate systems: proof of \cref{thm:root}}
+\label{app:root}
+
+We prove the theorem for a $\gamma$-sharp loss and a general curvature $H\ge2L$. The setting is: $g=0$, $\phi$ is
+$\gamma$-sharp, $\Delta\ge f(x_0)$ is a known bound, $J(x)J(x)^{\T}\succeq\mu I$ on the set $\{x:\ f(x)\le\Delta\}$, and
+$\kappa=\gamma\sqrt\mu$. Then $\fstar=0$, and the error bound \eqref{eq:leb} holds on this set
+(\cref{lem:leb-examples}(a), whose proof applies to every level). The main text is the case $\gamma=1$, $H=2L$,
+$\Delta=f(x_0)$. Every step is $z=u+d$, where $d$ minimizes $\phi(\Fhat(u)+\Jhat(u)d)+\frac H2\norm d^{2}$ for
+estimates with errors $\eF$ and $\eJ$.
+
+\begin{lemma}[One inexact step]\label{lem:root-step}
+Let $f(u)\le\Delta$, $H\ge2L$ and $\eJ\le\frac\kappa{10}$, and write $s=Hf(u)/\kappa^{2}$ and $s^{+}=Hf(z)/\kappa^{2}$.
+\begin{enumerate}\itemsep1pt
+\item[(i)] If $\eF\le\frac{\kappa^{2}}{100H}$, then $s^{+}\le\mathcal B(s)$, where
+\[
+ \mathcal B(s)=s-\frac38\ \text{ for }s\ge\frac9{10},\qquad\mathcal B(s)=\frac s{10}+\frac{s^{2}}2+\frac3{100}\ \text{ for }s<\frac9{10}.
+\]
+On $[0,\infty)$ the function $\mathcal B$ is continuous and nondecreasing, and $\mathcal B(s)<s$ for $s>\frac1{6}$.
+\item[(ii)] If $f(u)\le\tau\le\frac{\kappa^{2}}{6H}$ and $\eF\le\frac\tau{16}$, then $f(z)\le\frac\tau2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) As in the proof of \cref{lem:star}, with $\eJ\norm{z-u}\le\frac{\eJ^{2}}{2(H-L)}+\frac{H-L}{2}\norm{z-u}^{2}$ and
+$H-L\ge\frac H2$,
+\[
+ f(z)\le m_u(w)+\frac H2\norm{w-u}^{2}+\eJ\norm{w-u}+2\eF+\frac{\eJ^{2}}{H}\qquad\text{for all }w .
+\]
+With the points $w_t$ of the error bound, as in the proof of \cref{thm:inexact}(b), and after multiplication by
+$H/\kappa^{2}$,
+\[
+ s^{+}\le\Bigl(1-t+t\,\frac{\eJ}\kappa\Bigr)s+\frac{t^{2}s^{2}}2+\frac{2H\eF}{\kappa^{2}}+\frac{\eJ^{2}}{\kappa^{2}}
+ \le\Bigl(1-\frac{9t}{10}\Bigr)s+\frac{t^{2}s^{2}}2+\frac3{100},\qquad t\in[0,1].
+\]
+For $s\ge\frac9{10}$ the choice $t=\frac{9}{10s}$ gives $s-\frac{81}{100}+\frac{81}{200}+\frac3{100}=s-\frac38$, and for
+$s<\frac9{10}$ the choice $t=1$ gives the second branch. Both branches are increasing and take the value
+$\frac{21}{40}$ at $s=\frac9{10}$. Finally $\mathcal B(s)<s$ is clear for $s\ge\frac9{10}$, and for
+$\frac16<s<\frac9{10}$ it reads $\frac{s^{2}}2-\frac{9s}{10}+\frac3{100}<0$, which holds because the roots of this
+quadratic are $0.034\ldots$ and $1.766\ldots$.
+
+(ii) We apply \cref{lem:nd-step}. Since $\gamma\le1$, $\kappa_J=\kappa-\gamma\eJ\ge\frac9{10}\kappa$, hence
+$\frac{\eJ}{\kappa_J}\le\frac19$ and $\frac{H}{2\kappa_J^{2}}\le\frac{50H}{81\kappa^{2}}$. Moreover
+$f(u)+\gamma\eF\le\frac{17}{16}\tau$ and $\frac{H\tau}{\kappa^{2}}\le\frac16$. Therefore
+\[
+ f(z)\le\frac\tau{16}+\frac19\cdot\frac{17}{16}\tau+\frac{50}{81}\cdot\frac16\cdot\Bigl(\frac{17}{16}\Bigr)^{2}\tau
+ <\bigl(0.063+0.119+0.117\bigr)\tau<\frac\tau2 .\qedhere
+\]
+\end{proof}
+
+\paragraph{Schedule.} If $\Delta\le\eps$, the initial point already meets the target. Otherwise let $s_0=H\Delta/\kappa^{2}$ and $s_{k+1}=\mathcal B(s_k)$, and let $K_1$ be the first index
+with $s_k\le\frac16$. By \cref{lem:root-step}(i) the sequence decreases up to this index. If $s_0\ge\frac9{10}$, at most $\frac83(s_0-\frac9{10})+1$ terms are at least $\frac9{10}$. After a term below $\frac9{10}$ the next
+three terms are below $\mathcal B(\frac9{10})=0.525$, $\mathcal B(0.525)<0.221$ and $\mathcal B(0.221)<0.077<\frac16$.
+Hence
+\begin{equation}\label{eq:K1}
+ K_1\le\frac83s_0+3,\qquad\text{and}\qquad K_1\le21\,s_0\ \text{ if }K_1>0 ,
+\end{equation}
+the second bound because $K_1>0$ means $s_0>\frac16$. Let $\tau_0=\kappa^{2}s_{K_1}/H\le\frac{\kappa^{2}}{6H}$,
+$\tau_j=2^{-j}\tau_0$ and $J=\max\{0,\lceil\log_2(\tau_0/\eps)\rceil\}$. The schedule asks for
+\begin{equation}\label{eq:schedule}
+ \eJ\le\frac{\kappa}{10}\ \text{ always},\qquad\eF\le\frac{\kappa^{2}}{100H}\ \text{ in the first $K_1$ iterations},\qquad
+ \eF\le\frac{\tau_j}{16}\ \text{ in iteration }K_1+j,\ 0\le j<J .
+\end{equation}
+We call the first $K_1$ iterations the first phase and the remaining $J$ iterations the second phase.
+
+\begin{theorem}[General form of \cref{thm:root}]\label{thm:root-general}
+If $\Delta\le\eps$, return $x_0$ without sampling. Otherwise, let the samples satisfy \eqref{eq:moments}, let $\delta\in(0,1)$ and $N=K_1+J$. Let every
+estimate be a median of means of fresh samples with the block sizes
+\[
+ b_{F}=\max\Bigl\{1,\Bigl\lceil\Bigl(\frac{C_t\sigma_F}{\eF}\Bigr)^{\frac t{t-1}}\Bigr\rceil\Bigr\},\qquad
+ b_J=\max\Bigl\{1,\Bigl\lceil\Bigl(\frac{10\,C_t\sigma_J}{\kappa}\Bigr)^{\frac t{t-1}}\Bigr\rceil\Bigr\},\qquad C_t=6\cdot8^{1/t},
+\]
+for the accuracies $\eF$ of \eqref{eq:schedule}. The number of blocks is the smallest odd integer that is at least
+\begin{align*}
+ &2\log_2\frac{4N}{\delta}&&\text{for every Jacobian estimate and for the residual estimates of the first phase,}\\
+ &\min\Bigl\{2\log_2\frac4\delta+2(J-j),\ 2\log_2\frac{4N}{\delta}\Bigr\}&&\text{for the residual estimate of iteration $K_1+j$, $0\le j<J$.}
+\end{align*}
+Then with probability at least $1-\delta$,
+$f(x_i)\le\kappa^{2}s_i/H$ for $i\le K_1$ and $f(x_{K_1+j})\le\tau_j$ for $j\le J$; in particular $f(x_N)\le\eps$. The
+method uses $N\le\frac83\cdot\frac{H\Delta}{\kappa^{2}}+\log_2^{+}\frac{\kappa^{2}}{6H\eps}+4$ linearizations and, with
+$\bar k=2\log_2\frac{4N}{\delta}+2$, at most
+\begin{align*}
+ &\bar k\,K_1\Bigl(\frac{100\,C_t\sigma_FH}{\kappa^{2}}\Bigr)^{\frac t{t-1}}
+ +\Bigl(\log_2\frac4\delta+2\Bigr)\Bigl(\frac{32\,C_t\sigma_F}{\eps}\Bigr)^{\frac t{t-1}}+\bar k\,N
+ &&\text{residual samples,}\\
+ &\bar k\,N\,\biggl[\Bigl(\frac{10\,C_t\sigma_J}{\kappa}\Bigr)^{\frac t{t-1}}+1\biggr]&&\text{Jacobian samples.}
+\end{align*}
+\end{theorem}
+
+The block numbers of the second phase decrease along the iterations. The early iterations of this phase have small
+batches, so a high confidence is cheap there, and the last iterations, whose batches are the largest, use about
+$2\log_2\frac4\delta$ blocks. This is why the leading term of the residual count carries the factor $\log\frac1\delta$
+and not $\log\frac N\delta$.
+
+\begin{proof}
+\emph{Accuracy.} By \cref{lem:mom}, a median of means of $q$ blocks of size $b$ has error at most
+$C_t\sigma b^{-(1-1/t)}$ with probability at least $1-2^{-q/2}$, conditionally on the past,
+because the samples are fresh. The block sizes are chosen so that this error is at most the required accuracy;
+for the Jacobian the Frobenius norm bounds the spectral norm. The numbers $K_1$, $J$ and $N$ are fixed in advance.
+The $N$ Jacobian estimates and the $K_1\le N$ residual estimates of the first phase fail with probability at most
+$\frac{\delta}{4N}$ each, in total at most $\frac\delta2$. The residual estimate of iteration $K_1+j$ fails with
+probability at most
+\[
+ \max\Bigl\{\frac\delta4\,2^{-(J-j)},\ \frac{\delta}{4N}\Bigr\}\le\frac\delta4\,2^{-(J-j)}+\frac{\delta}{4N},
+\]
+and the sum of these bounds over $0\le j<J$ is at most $\frac\delta4+\frac\delta4$. Hence with probability at least
+$1-\delta$ all estimates meet \eqref{eq:schedule}. We argue on this event.
+
+\emph{Induction.} We have $f(x_0)\le\Delta=\kappa^{2}s_0/H$. If $i<K_1$ and $Hf(x_i)/\kappa^{2}\le s_i$, then
+\cref{lem:root-step}(i) and the monotonicity of $\mathcal B$ give
+$Hf(x_{i+1})/\kappa^{2}\le\mathcal B(s_i)=s_{i+1}\le s_0$. In particular all these points satisfy
+$f\le\Delta$, so the nondegeneracy assumption applies at them. For $i=K_1$ this gives $f(x_{K_1})\le\tau_0$, and
+\cref{lem:root-step}(ii) with $\tau=\tau_j$ gives $f(x_{K_1+j+1})\le\tau_{j+1}$ for $j<J$. Finally
+$\tau_J\le\eps$ by the choice of $J$, or $J=0$ and $\tau_0\le\eps$.
+
+\emph{Counts.} $N=K_1+J$ with \eqref{eq:K1} and $J\le\log_2^{+}\frac{\tau_0}{\eps}+1\le\log_2^{+}\frac{\kappa^{2}}{6H\eps}+1$.
+Every number of blocks is at most $\bar k$, because rounding up to an odd integer adds less than $2$. Hence each
+Jacobian estimate uses at most $\bar kb_J$ samples and each residual estimate of the first phase at most
+$\bar k[1+(100C_t\sigma_FH/\kappa^{2})^{\frac t{t-1}}]$. Let $\varsigma=\frac t{t-1}\ge2$. The residual estimate of
+iteration $K_1+j$ uses $k_j\max\{1,\lceil(16C_t\sigma_F2^{j}/\tau_0)^{\varsigma}\rceil\}$ samples with a number of blocks
+$k_j\le2\log_2\frac4\delta+2(J-j)+2$. With $i=J-j$ and $2^{-i\varsigma}\le4^{-i}$,
+\[
+ \sum_{j=0}^{J-1}k_j2^{j\varsigma}\le2^{J\varsigma}\sum_{i\ge1}\Bigl(2\log_2\frac4\delta+2+2i\Bigr)4^{-i}
+ =2^{J\varsigma}\Bigl(\frac23\log_2\frac4\delta+\frac{14}9\Bigr)\le\Bigl(\log_2\frac4\delta+2\Bigr)\Bigl(\frac{2\tau_0}{\eps}\Bigr)^{\varsigma},
+\]
+because $\sum_{i\ge1}4^{-i}=\frac13$, $\sum_{i\ge1}i4^{-i}=\frac49$ and $2^{J}<2\tau_0/\eps$ for $J\ge1$. This gives the
+second term of the residual count. The ceilings add at most one sample per block, in total at most $\bar kN$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:root}]
+For $H=2L$, $\gamma=1$ and $\Delta=f(x_0)$, \cref{thm:root-general} gives
+$N\le\frac{16}{3}\frac{L\Delta}{\kappa^{2}}+\log_2^{+}\frac{\kappa^{2}}{12L\eps}+4$, and the description of the schedule in
+\cref{sec:root} is \eqref{eq:schedule}. By \eqref{eq:K1}, $K_1\le42L\Delta/\kappa^{2}$. We may assume $N\ge1$. Since
+$\delta<\frac12$, both $\ln\frac N\delta$ and $\ln\frac1\delta$ are at least $\ln2$, and therefore
+\[
+ \bar k=2\log_2\frac N\delta+6\le12\ln\frac N\delta,\qquad\log_2\frac4\delta+2=\log_2\frac1\delta+4\le8\ln\frac1\delta .
+\]
+With $C_t\le48$, the sample counts of \cref{thm:root-general} are at most those of \cref{thm:root} with $c=10^{4}$:
+the three terms of the residual count are at most
+$504\ln\frac N\delta\cdot\frac{L\Delta}{\kappa^{2}}\bigl(\frac{9600\,\sigma_FL}{\kappa^{2}}\bigr)^{\varsigma}$,
+$8\ln\frac1\delta\,\bigl(\frac{1536\,\sigma_F}{\eps}\bigr)^{\varsigma}$ and $12N\ln\frac N\delta$, and the Jacobian
+count is at most $12N\ln\frac N\delta\,\bigl[\bigl(\frac{480\,\sigma_J}{\kappa}\bigr)^{\varsigma}+1\bigr]$. The lower bound
+is \cref{lem:mean-lower}(b). For $\delta\le\frac14$ we have $\ln\frac1\delta\le2\ln\frac1{2\delta}$, so the first term
+of the bound on $n_F$ is at most $2c\,(2c)^{\varsigma}$ times the lower bound.
+\end{proof}
+
+\paragraph{Remarks.} (i) In the second phase the block size grows by the factor $2^{t/(t-1)}$ per iteration, that
+is, by $4$ for finite variance, so the cost of this phase is dominated by its last iterations.
+(ii) In a finite sum of $T$ terms the block estimates can be replaced by means over batches drawn without
+replacement. By \cref{lem:finite} a full batch has zero error. Once both batches reach $T$, the method is the exact GN method and its local rate is quadratic. (iii) The schedule needs $\kappa$, $L$, $\Delta$ and the noise
+levels. A practical rule, used in \cref{sec:experiments}, grows the residual batch by a fixed factor in every
+iteration and keeps the Jacobian batch constant.
+
+\paragraph{Relation to stochastic approximation.} For finite variance the order
+$\sigma_F^{2}/\eps^{2}$ is classical: averaged stochastic approximation attains it asymptotically
+\citep{robbins1951stochastic,polyak1992acceleration}, with Jacobian estimates when $J$ is not
+positive definite \citep{ruppert1985newton}, and stochastic gradient methods attain it for the
+squared residual. All of these use one Jacobian sample (or none) per residual sample and need
+light tails or clipping. \Cref{thm:root} shows what the GN structure adds: a nonasymptotic bound
+with high probability under heavy tails, a leading term free of conditioning, and a logarithmic number of Jacobian batches. In \cref{fig:sampling} the residual of the method stays
+within the factor $1.25$ of $\sigma_F/\sqrt n$, the error of the mean of all $n$ residual samples
+used so far, and the method uses three orders of magnitude fewer Jacobian samples than stochastic
+gradient descent. In a finite sum the batches saturate at the number
+of terms, after which the method is the exact GN method (\cref{lem:finite}).
+
+\subsection{Loopless control variates}
+\label{app:loopless}
+
+\begin{proposition}[Loopless control variates]\label{prop:loopless}
+Let $F=\frac1T\sum_{i\le T}F_i$ or $F=\E_\zeta F(\cdot,\zeta)$, and let the component Jacobians be $L_{\max}$-Lipschitz in the Frobenius
+norm. Let $z_1,z_2,\dots$ be the points at which the method estimates $F$ or $J$, with $\norm{z_j-z_{j-1}}\le D$. The snapshot is
+$s_1=z_1$, and for $j\ge2$ it is $s_j=z_j$ with probability $\varpi\in(0,1]$ on a fresh Bernoulli draw after $z_j$ is chosen, and $s_j=s_{j-1}$
+otherwise. At a refresh $F(s_j)$ and $J(s_j)$ are computed exactly. With fresh batches $B_j$, $B_j'$ of sizes $b$, $b_J$, sampled with
+replacement, let $d_j=z_j-s_j$ and
+\[
+ \Fhat(z_j)=F(s_j)+J(s_j)d_j+\frac1b\sum_{i\in B_j}\bigl(F_i(z_j)-F_i(s_j)-J_i(s_j)d_j\bigr),\quad
+ \Jhat(z_j)=J(s_j)+\frac1{b_J}\sum_{i\in B'_j}\bigl(J_i(z_j)-J_i(s_j)\bigr).
+\]
+\begin{enumerate}\itemsep1pt
+\item[(a)] Given $z_j$ and $s_j$ the estimates are unbiased, $\norm{\Fhat(z_j)-F(z_j)}\le L_{\max}\norm{d_j}^{2}$ and
+$\norm{\Jhat(z_j)-J(z_j)}\le2L_{\max}\norm{d_j}$.
+\item[(b)] $\E\bigl[\norm{\Fhat(z_j)-F(z_j)}^{2}\mid z_j,s_j\bigr]\le\frac{L_{\max}^{2}\norm{d_j}^{4}}{4b}$ and
+$\E\bigl[\norm{\Jhat(z_j)-J(z_j)}_F^{2}\mid z_j,s_j\bigr]\le\frac{L_{\max}^{2}\norm{d_j}^{2}}{b_J}$.
+\item[(c)] With $\bar\varpi=1-\varpi$, $\E\norm{d_j}^{2}\le D^{2}\frac{\bar\varpi(1+\bar\varpi)}{\varpi^{2}}=D^{2}\frac{(1-\varpi)(2-\varpi)}{\varpi^{2}}$ and
+$\E\norm{d_j}^{4}\le D^{4}\frac{\bar\varpi(1+11\bar\varpi+11\bar\varpi^{2}+\bar\varpi^{3})}{\varpi^{4}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Unbiasedness holds because the batch terms are averages of independent copies of quantities with means
+$F(z_j)-F(s_j)-J(s_j)d_j$ and $J(z_j)-J(s_j)$. Each correction satisfies $\norm{F_i(s+d)-F_i(s)-J_i(s)d}\le\frac{L_{\max}}2\norm d^{2}$ and
+$\norm{J_i(s+d)-J_i(s)}\le L_{\max}\norm d$, and so do their means. The triangle
+inequality gives the bounds.
+
+(b) The variance of a mean of $b$ independent copies is at most the second moment of one copy divided by $b$.
+
+(c) Let $A_j$ be the number of calls since the last refresh. Then $\norm{d_j}\le A_jD$ by the triangle inequality, and
+$\Prob(A_j\ge i)\le\bar\varpi^{i}$. Hence $\E A_j^{r}=\sum_{i\ge1}(i^{r}-(i-1)^{r})\Prob(A_j\ge i)\le\sum_{i\ge1}(i^{r}-(i-1)^{r})\bar\varpi^{i}$, which equals
+$\frac{\bar\varpi(1+\bar\varpi)}{(1-\bar\varpi)^{2}}$ for $r=2$ and $\frac{\bar\varpi(1+11\bar\varpi+11\bar\varpi^{2}+\bar\varpi^{3})}{(1-\bar\varpi)^{4}}$ for $r=4$.
+\end{proof}
+
+For $t=2$, part (b) gives the conditional variance bounds $L_{\max}^{2}\norm{d_j}^{4}/4$ and
+$L_{\max}^{2}\norm{d_j}^{2}$ for single residual and Jacobian corrections. The batch rule of \cref{prop:batch} can use
+these bounds once $z_j$ and $s_j$ are known. Part (c) bounds their expectations over the refreshes.
+The residual correction uses the fourth moment of the age. The expected cost per call is $b+b_J$ samples plus $\varpi$ times the cost of a
+snapshot, for example $\varpi T$ in a finite sum, and $\varpi\asymp b/T$ balances the two. If the snapshot itself is estimated with
+errors $u$ for $F(s)$ and $v$ for $J(s)$, and the correction batch with error $e$, the residual estimate has error at most
+$u+v\norm{d_j}+e$.

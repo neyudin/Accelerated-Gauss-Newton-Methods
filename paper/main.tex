@@ -1,0 +1,126 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Blind submission. For the camera-ready version use \usepackage[accepted]{icml2027}.
+% \usepackage{icml2027}
+\usepackage[preprint]{icml2027} % [preprint] [accepted]
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{aliascnt}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% Environments that share the theorem counter get aliased counters, so that cleveref
+% prints "Lemma 2.3" rather than "Theorem 2.3" for them.
+\newcommand{\sharedtheorem}[2]{%
+  \newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}%
+  \expandafter\def\csname #1autorefname\endcsname{#2}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\sharedtheorem{proposition}{Proposition}
+\sharedtheorem{lemma}{Lemma}
+\sharedtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\sharedtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{remark}
+\sharedtheorem{remark}{Remark}
+
+\input{macros}
+
+% Parts (a), (b), ... of a statement: no left margin, so that displays keep the full column width.
+\newenvironment{parts}{\begin{list}{}{\setlength{\leftmargin}{0pt}\setlength{\itemindent}{1.7em}%
+  \setlength{\labelwidth}{1.4em}\setlength{\labelsep}{0.3em}\setlength{\itemsep}{2pt}%
+  \setlength{\parsep}{0pt}\setlength{\topsep}{3pt}}}{\end{list}}
+
+\icmltitlerunning{Accelerated Gauss--Newton Methods}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Accelerated Gauss--Newton Methods: Uniform Optimality with\texorpdfstring{\\}{ }%
+Inexact, Sketched and Stochastic Linearizations}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Nikita Yudin}{equal,a,b}
+\icmlauthor{Alexander Gasnikov}{equal,b,c}
+\end{icmlauthorlist}
+\icmlaffiliation{a}{HSE University}
+\icmlaffiliation{b}{MIRAI}
+\icmlaffiliation{c}{Innopolis University}
+\icmlcorrespondingauthor{Nikita Yudin}{nikita.yudin.math@gmail.com}
+
+\icmlkeywords{Gauss--Newton method, prox-linear method, acceleration, lower complexity bounds,
+inexact oracle, heavy tails, hidden convexity, sketching}
+
+\vskip 0.3in
+]
+
+%\printAffiliationsAndNotice{}
+\printAffiliationsAndNotice{\icmlEqualContribution}
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/setting}
+\input{sections/method}
+\input{sections/guarantees}
+\input{sections/inexact}
+\input{sections/stochastic}
+\input{sections/experiments}
+\input{sections/conclusion}
+
+\FloatBarrier
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of Machine Learning. Faster and
+better-understood Gauss--Newton methods lower the cost of fitting models to data and of solving
+nonlinear systems in science and engineering. A method stopped at an accuracy floor that it does
+not report can make an inaccurate fit look converged; the error accounting of
+\cref{sec:inexact} makes such floors explicit. We do not see other consequences that must be
+specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+\input{sections/ai_statement}
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\appendix
+% cleveref: sections and subsections after \appendix are referred to as appendices.
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\crefalias{subsubsection}{appendix}
+\onecolumn
+\raggedbottom
+\input{appendix/A_overview}
+\input{appendix/B_facts}
+\input{appendix/C_proofs}
+\input{appendix/D_inexact}
+\input{appendix/E_stochastic}
+\input{appendix/F_hidden}
+\input{appendix/G_sketch}
+\input{appendix/H_lower}
+\input{appendix/I_implementation}
+\input{appendix/J_experiments}
+\input{appendix/K_formal}
+\input{appendix/L_resources}
+\input{appendix/M_future}
+
+\end{document}

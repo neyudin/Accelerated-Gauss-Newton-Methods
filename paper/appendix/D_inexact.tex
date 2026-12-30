@@ -1,0 +1,346 @@
+\section{Proofs for Section~\ref{sec:inexact}}
+\label{app:inexact}
+
+\Cref{app:inexact-adaptive} treats the adaptive methods with a general inexact oracle, \cref{app:inexact-fixed}
+proves \cref{thm:inexact}, \cref{app:nd-step} proves the bound \eqref{eq:nd-local} for nondegenerate systems, and
+\cref{app:relative} treats relative errors.
+
+\subsection{Adaptive methods with a general inexact oracle}
+\label{app:inexact-adaptive}
+
+\begin{definition}[Inexact oracle]\label{def:inexact}
+A call at $u$ returns $\Fhat(u)$, $\Jhat(u)$ with $\norm{\Fhat(u)-F(u)}\le\eF$ and $\norm{\Jhat(u)-J(u)}\le\eJ$. The
+\emph{measured model} $\mhat_u$ is \eqref{eq:model} with $\Fhat,\Jhat$. A value call at $z$ returns $\fhat(z)$ with
+$\abs{\fhat(z)-f(z)}\le\ef$; if the values are computed from measured residuals, $\fhat=\phi(\Fhat)+g$, then
+$\ef\le\eF$. The step $z$ minimizes $\mhat_u(\cdot)+\frac H2\norm{\cdot-u}^{2}$ up to $\xi^{x}$ in value, and the
+momentum step $v$ minimizes the objective $\psi$ of \eqref{eq:aux}, built from $\Fhat,\Jhat$, in the sense
+$\psi(v)+\frac{Ma^{2}}2\norm{w-v}^{2}\le\psi(w)+\xi^{v}$ for all $w$. The methods use measured values in the
+comparisons and the test with an allowance $\beta\ge0$:
+\begin{equation}\label{eq:test-inexact}
+ \fhat(z)\le\mhat_u(z)+(1-\theta)\frac H2\norm{z-u}^{2}+\beta .
+\end{equation}
+\end{definition}
+
+The error levels may change from call to call. In the bounds below they denote their maxima over the run, and
+versions for a single iteration hold with the levels of that iteration. Since $\phi$ is $1$-Lipschitz, for all $w$,
+\begin{equation}\label{eq:model-error}
+ \abs{\mhat_u(w)-m_u(w)}\le\eF+\eJ\norm{w-u},\qquad
+ \abs{\phi(\Fhat(y)+a\Jhat(y)(w-v))-\phi(F(y)+aJ(y)(w-v))}\le\eF+a\eJ\norm{w-v} .
+\end{equation}
+
+\begin{theorem}[Adaptive methods with inexact linearizations]\label{thm:inexact-adaptive}
+Let \cref{ass:standing} hold, let $c>0$, $\beta\ge\eF+\ef+\frac{\eJ^{2}}{2c}$ and
+$\bar H_c=\max\bigl\{H_0,\frac{2(L+c)}{1-\theta}\bigr\}$.
+\begin{enumerate}\itemsep1pt
+\item[(a)] The test \eqref{eq:test-inexact} holds for every $H\ge\frac{L+c}{1-\theta}$, so the accepted curvatures are at
+most $\bar H_c$.
+\item[(b)] Every accepted step from $u$ satisfies $f(z)\le f(u)-\frac12\Dec_{\bar H_c}(u)+E$ with
+$E=\eF+\ef+\beta+\frac{\eJ^{2}}{\bar H_c}+\xi^{x}$. Hence both methods satisfy
+$\min_{k\le N}\norm{G_{\bar H_c}(u_k)}^{2}\le4\bar H_c\bigl(\frac{\Delta}{N}+E+2\ef\bigr)$.
+\item[(c)] In the setting of \cref{thm:accel-general}, $\Delta_K$ for \cref{alg:agn} is at most the right-hand side of
+\eqref{eq:accel-general} plus
+\[
+ \frac{M_K}{M_1}\Bigl(\frac{K+3}{3}\bar E+\frac98\,\eJ B\Bigr),\qquad \bar E=\beta+\xi^{x}+\xi^{v}+\eF+3\ef .
+\]
+\item[(d)] Under the error bound every accepted step from $u$ satisfies, for all $t\in[0,1]$,
+\[
+ \Delta(z)\le\Bigl(1-t\bigl(1-\tfrac{\eJ}\kappa\bigr)\Bigr)\Delta(u)+\frac{\bar H_ct^{2}\Delta(u)^{2}}{2\kappa^{2}}+\eF+\ef+\beta+\xi^{x}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The allowance $\beta$ contains the term $\frac{\eJ^{2}}{2c}$. In (c) this second-order effect of the Jacobian error is
+part of $\bar E$ and accumulates with the factor $\frac{K+3}{3}$, like the residual errors, while the first-order
+term $\eJ B$ does not accumulate. In (d) the Jacobian error changes the contraction factor and, through $\beta$,
+leaves a floor of order $\eJ^{2}/c$; \cref{lem:nd-step} removes this floor for nondegenerate systems. A single
+model error $\delta_{\rm m}$ that does not distinguish residuals from Jacobians would give $2K\delta_{\rm m}$ in (c)
+\citep{devolder2014first,yudin2026optimal}.
+
+\begin{proof}[Proof of \cref{thm:inexact-adaptive}]
+(a) Let $s=\norm{z-u}$. By \cref{lem:basic}(a), \eqref{eq:model-error} and $\eJ s\le\frac{\eJ^{2}}{2c}+\frac c2s^{2}$,
+\[
+ \fhat(z)\le f(z)+\ef\le m_u(z)+\frac L2s^{2}+\ef\le\mhat_u(z)+\eF+\ef+\frac{\eJ^{2}}{2c}+\frac{L+c}2s^{2},
+\]
+which is at most the right-hand side of \eqref{eq:test-inexact} if $\beta\ge \eF+\ef+\frac{\eJ^{2}}{2c}$ and $(1-\theta)H\ge L+c$. The bound on accepted curvatures follows as in \cref{lem:backtracking}.
+
+(b) Let $T=T_{\bar H_c}(u)$ be the exact step at the curvature $\bar H_c$, $t=\norm{T-u}$ and $s=\norm{z-u}$. By
+$f\le\fhat+\ef$, the test, the inexact solve, $H\le\bar H_c$ (part (a)) and \eqref{eq:model-error},
+\begin{align*}
+ f(z)&\le\fhat(z)+\ef\le\mhat_u(z)+\frac H2s^{2}+\beta+\ef\le\mhat_u(T)+\frac H2t^{2}+\xi^{x}+\beta+\ef\\
+ &\le m_u(T)+\frac{\bar H_c}2t^{2}+\eJ t+\eF+\xi^{x}+\beta+\ef=f(u)-\Dec_{\bar H_c}(u)+\eJ t+\eF+\ef+\beta+\xi^{x}.
+\end{align*}
+By \cref{lem:basic}(b), $\frac{\bar H_c}2t^{2}\le\Dec_{\bar H_c}(u)$, so $\eJ t\le\frac{\bar H_c}4t^{2}+\frac{\eJ^{2}}{\bar H_c}\le\frac12\Dec_{\bar
+H_c}(u)+\frac{\eJ^{2}}{\bar H_c}$, which proves the first claim. Comparing with $T_{2\bar H_c}(u)$ instead, and using $2\Dec_{2\bar H_c}\ge\Dec_{\bar
+H_c}$, improves $\frac{\eJ^{2}}{\bar H_c}$ to $\frac{\eJ^{2}}{2\bar H_c}$.
+
+With measured comparisons, $\fhat(y_k)\le\fhat(x_{k-1})$ implies $f(y_k)\le f(x_{k-1})+2\ef$, and choosing $x_k$ by
+measured values gives $f(x_k)\le\min\{f(z_k),f(w_k)\}+2\ef$. In either branch of either method, therefore,
+\begin{equation}\label{eq:inexact-certified}
+ f(x_k)\le f(x_{k-1})-\frac12\Dec_{\bar H_c}(u_k)+E_k+2e_{f,k} .
+\end{equation}
+Summing, $\frac12\sum_{k\le N}\Dec_{\bar H_c}(u_k)\le f(x_0)-f(x_N)+N(E+2\ef)\le\Delta+N(E+2\ef)$, and
+$\norm{G_{\bar H_c}(u_k)}^{2}\le2\bar H_c\Dec_{\bar H_c}(u_k)$ gives the stationarity bound.
+
+(c) We repeat Steps 1--5 of the proof of \cref{thm:accel-general} with measured quantities, with the notation used there and
+$\hat\psi_k$ the measured objective of the momentum step. Step~1: by $f\le\fhat+\ef$, \eqref{eq:test-inexact} and the inexact
+solve at the comparison point $\hat w$,
+$f(z_k)\le\hat\psi_k(v_k)+(1-a)g(x_{k-1})+\xi^{x}+\beta+\ef$. Step~2: by the definition of $\xi^{v}$,
+$\hat\psi_k(v_k)\le\hat\psi_k(x^{*})-\frac{Ma^{2}}2D_k+\xi^{v}$. Step~3: by the second bound in \eqref{eq:model-error},
+the loss term of $\hat\psi_k(x^{*})$ is at most $\phi_y(\hat w^{*})+\eF+a\eJ B$, and the pair and chord bounds are unchanged.
+Finally $f(x_k)\le f(z_k)+2\ef$ by the measured comparison. Hence \eqref{eq:one-iter} holds with $e_k$ replaced by
+$e_k+\bar E+a_k\eJ B$. In Step~5 the
+additional terms contribute $M_Ka_K^{2}\sum_{k\le K}\frac{\bar E+a_k\eJ B}{M_ka_k^{2}}\le\frac{M_K}{M_1}\bigl(\bar Ea_K^{2}\sum_{k\le
+K}a_k^{-2}+\eJ Ba_K^{2}\sum_{k\le K}a_k^{-1}\bigr)$. Here
+\[
+ a_K^{2}\sum_{k=1}^{K}\frac1{a_k^{2}}=\frac{\sum_{j=2}^{K+1}j^{2}}{(K+1)^{2}}=\frac{(K+1)(K+2)(2K+3)-6}{6(K+1)^{2}}\le\frac{K+3}3,
+ \qquad a_K^{2}\sum_{k=1}^{K}\frac1{a_k}=\frac{K(K+3)}{(K+1)^{2}}\le\frac98,
+\]
+the first because $\frac{(K+2)(2K+3)}{6}-\frac1{K+1}\le\frac{(K+3)(K+1)}{3}$ and the second because
+$\frac{K(K+3)}{(K+1)^{2}}=1+\frac{K-1}{(K+1)^{2}}$ is maximal at $K=3$.
+
+(d) Let $w$ be the LEB point of $u$, $w_t=u+t(w-u)$ and $s=\norm{z-u}$. As in (b),
+$f(z)\le\mhat_u(w_t)+\frac H2\norm{w_t-u}^{2}+\xi^{x}+\beta+\ef$, and by \eqref{eq:model-error}, convexity of $m_u$ and the LEB,
+\[
+ \mhat_u(w_t)\le(1-t)f(u)+t\fstar+\eF+\eJ t\frac{\Delta(u)}\kappa,\qquad\frac H2\norm{w_t-u}^{2}\le\frac{\bar H_ct^{2}\Delta(u)^{2}}{2\kappa^{2}},
+\]
+which gives the claim.
+\end{proof}
+
+\paragraph{Level sets.} In \cref{thm:inexact-adaptive}(d) and \cref{cor:relative} the LEB and the model PL inequality are used at the
+points $u_k$. With measured values, $f(u_k)\le f(x_{k-1})+2e_{f,k}$, and $f(x_k)$ can exceed $f(x_{k-1})$ by the errors, so $u_k$
+need not lie in $\Lev$. We therefore assume these conditions on the enlarged set
+$\{x:\ f(x)-\fstar\le D+2\sup_ke_{f,k}\}$, where $D=\Delta$ in \cref{cor:relative}(a) and $D=\max\{\Delta,\frac{\alpha+\nu\eta\fstar}{\ell-\eta}\}$ in
+\cref{cor:relative}(b). Induction on $k$ shows $\Delta_k\le D$ in both cases. With exact values ($\ef=0$) and errors relative in
+the sense of Polyak, $u_k\in\Lev$.
+
+\subsection{Fixed curvature: proof of \cref{thm:inexact}}
+\label{app:inexact-fixed}
+
+In \cref{thm:inexact} every step uses the curvature $2L$, there is no test, the subproblems are solved exactly, and
+the values are $\fhat=\phi(\Fhat)+g$, so that $\abs{\fhat-f}\le\eF$.
+
+\begin{lemma}[Inexact upper-model inequality]\label{lem:star}
+Let $z$ minimize $\mhat_u(\cdot)+L\norm{\cdot-u}^{2}$. Then for all $w\in\dom g$
+\begin{align}
+ f(z)&\le\mhat_u(w)+L\norm{w-u}^{2}+\eF+\frac{\eJ^{2}}{2L},\label{eq:star-hat}\\
+ f(z)&\le m_u(w)+L\norm{w-u}^{2}+\eJ\norm{w-u}+2\eF+\frac{\eJ^{2}}{2L}.\label{eq:star}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $s=\norm{z-u}$. By \cref{lem:basic}(a), \eqref{eq:model-error} and $\eJ s\le\frac{\eJ^{2}}{2L}+\frac L2s^{2}$,
+\[
+ f(z)\le m_u(z)+\frac L2s^{2}\le\mhat_u(z)+\eF+\eJ s+\frac L2s^{2}\le\mhat_u(z)+Ls^{2}+\eF+\frac{\eJ^{2}}{2L}.
+\]
+The point $z$ minimizes $\mhat_u(\cdot)+L\norm{\cdot-u}^{2}$, which gives \eqref{eq:star-hat}, and
+\eqref{eq:model-error} at $w$ gives \eqref{eq:star}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:inexact}]
+\emph{(a)} Let $T=T_{2L}(u)$ and $t=\norm{T-u}$. Then $m_u(T)+Lt^{2}=f(u)-\Dec_{2L}(u)$ and
+$Lt^{2}\le\Dec_{2L}(u)$ by \cref{lem:basic}(b), so $\eJ t\le\frac L2t^{2}+\frac{\eJ^{2}}{2L}\le\frac12\Dec_{2L}(u)+\frac{\eJ^{2}}{2L}$.
+With $w=T$ in \eqref{eq:star},
+\begin{equation}\label{eq:fixed-descent}
+ f(z)\le f(u)-\frac12\Dec_{2L}(u)+2\eF+\frac{\eJ^{2}}{L}.
+\end{equation}
+In iteration $k$ the comparison selects a base $u_k$ with $\fhat(u_k)\le\fhat(x_{k-1})$, hence
+$f(u_k)\le f(x_{k-1})+2\eF$, and \cref{alg:agn} chooses between two points by their measured values, hence
+$f(x_k)\le f(\bar z_k)+2\eF$ for the step $\bar z_k$ from $u_k$. With \eqref{eq:fixed-descent},
+\[
+ f(x_k)\le f(x_{k-1})-\frac12\Dec_{2L}(u_k)+6\eF+\frac{\eJ^{2}}{L}.
+\]
+Summing over $k\le N$ and using $f(x_N)\ge\fstar$ gives
+$\min_{k\le N}\Dec_{2L}(u_k)\le\frac{2\Delta}{N}+12\eF+\frac{2\eJ^{2}}{L}$, and
+$\norm{G_{2L}(u)}^{2}\le4L\,\Dec_{2L}(u)$ by \cref{lem:basic}(b).
+
+\emph{(b), first bound.} Let $w$ be the point of \eqref{eq:leb} for $u$ and $w_t=u+t(w-u)$. Convexity of $m_u$ and
+$m_u(u)=f(u)$ give $m_u(w_t)\le(1-t)f(u)+t\fstar$, and $\norm{w_t-u}\le t\Delta(u)/\kappa$. Inserting $w_t$ into
+\eqref{eq:star} gives the claim. The second bound of (b) is \cref{lem:nd-step} below with $\gamma=1$, $\mu=\kappa^{2}$
+and $H=2L$.
+
+\emph{(c)} We repeat the proof of \cref{thm:accel-general} with $M_k=H_k=2L$ and measured quantities. Let
+$\hat\psi_k$ be the objective of \eqref{eq:aux} built from $\Fhat(y_k),\Jhat(y_k)$, and use the notation of that
+proof. By \eqref{eq:star-hat} at $w=\hat w$ and the convexity of $g$,
+$f(z_k)\le\hat\psi_k(v_k)+(1-a)g(x_{k-1})+\eF+\frac{\eJ^{2}}{2L}$. By strong convexity,
+$\hat\psi_k(v_k)\le\hat\psi_k(x^{*})-La^{2}D_k$. By the second bound in \eqref{eq:model-error}, the loss term of
+$\hat\psi_k(x^{*})$ is at most $\phi_y(\hat w^{*})+\eF+a\eJ B$, and
+$\phi_y(\hat w^{*})\le(1-a)\phi_y(x_{k-1})+a\phi_y(x^{*})$ with $\phi_y+g\le f$ because the model is minorizing.
+Finally $f(x_k)\le f(z_k)+2\eF$. Together,
+\[
+ \Delta_k\le(1-a_k)\Delta_{k-1}+La_k^{2}(D_{k-1}-D_k)+4\eF+\frac{\eJ^{2}}{2L}+a_k\eJ B .
+\]
+Dividing by $2La_k^{2}$ and summing as in Step~5 of the proof of \cref{thm:accel-general} gives
+\[
+ \Delta_K\le\frac{4LR^{2}}{(K+1)^{2}}+\Bigl(4\eF+\frac{\eJ^{2}}{2L}\Bigr)a_K^{2}\sum_{k=1}^{K}\frac1{a_k^{2}}+\eJ B\,a_K^{2}\sum_{k=1}^{K}\frac1{a_k},
+\]
+and the two sums are at most $\frac{K+3}{3}$ and $\frac98$ by the computation in the proof of
+\cref{thm:inexact-adaptive}(c).
+\end{proof}
+
+\paragraph{Sufficient accuracies.} \Cref{tab:accuracy} lists accuracies that suffice for the three goals of
+\cref{thm:inexact}; the arithmetic follows the table.
+
+\begin{table}[H]
+\caption{Accuracies of the linearizations that suffice for the goal by \cref{thm:inexact} and by the
+schedule of \cref{thm:root}. In the last row $K=\sqrt{12LR^{2}/\eps}$, and the Jacobian error must also
+satisfy $\eJ^{2}\le L\eps/(K+3)$.}
+\label{tab:accuracy}
+\centering\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}cc@{}}
+\toprule
+Goal & $\eF$ (residual) & $\eJ$ (Jacobian)\\
+\midrule
+Any problem:\newline $\norm{G_{2L}(x)}\le\eps$ & $\dfrac{\eps^{2}}{144L}$ & $\dfrac{\eps}{5}$\\
+Nondegenerate system:\newline $\norm{F(x)}\le\eps$ & $\min\Bigl\{\dfrac{\eps}{16},\dfrac{\kappa^{2}}{200L}\Bigr\}$ & $\dfrac{\kappa}{10}$\\
+Convex-like, \algname{AGN}:\newline $f(x)-\fstar\le\eps$ & $\dfrac{\eps}{8(K+3)}$ & $\dfrac{\eps}{4B}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The accuracies of \cref{tab:accuracy}.} \emph{First row.} With $\eF=\frac{\eps^{2}}{144L}$ and
+$\eJ=\frac\eps5$, part (a) gives
+$\min_{k\le N}\norm{G_{2L}(u_k)}^{2}\le\frac{8L\Delta}{N}+\frac{\eps^{2}}3+\frac{8\eps^{2}}{25}\le\eps^{2}$ for
+$N\ge24L\Delta/\eps^{2}$. \emph{Second row.} The schedule \eqref{eq:schedule} with $H=2L$ and $\gamma=1$ asks for
+$\eJ\le\frac\kappa{10}$, for the residual accuracy $\frac{\kappa^{2}}{200L}$ in the first phase, and for
+$\frac{\tau_j}{16}>\frac\eps{16}$ in the second phase, because $\tau_j>\eps$ for $j<J$. \emph{Third row.} Let $K\ge\sqrt{12LR^{2}/\eps}$, $\eF\le\frac{\eps}{8(K+3)}$, $\eJ\le\frac{\eps}{4B}$ and
+$\eJ^{2}\le\frac{L\eps}{K+3}$. The four terms of part (c) are then at most $\frac\eps3$, $\frac\eps6$, $\frac\eps6$ and
+$\frac{9\eps}{32}$, and their sum is less than $\eps$.
+
+\subsection{Nondegenerate systems: no floor from the Jacobian error}
+\label{app:nd-step}
+
+\begin{lemma}[Inexact step at a nondegenerate point]\label{lem:nd-step}
+Let $g=0$, let $\phi$ be $\gamma$-sharp, let $J(u)J(u)^{\T}\succeq\mu I$ and $\eJ<\sqrt\mu$, and let $z=u+d$, where $d$
+minimizes $\phi\bigl(\Fhat(u)+\Jhat(u)d\bigr)+\frac H2\norm d^{2}$ for some $H\ge L$. Then
+\begin{align}
+ \norm d&\le\frac{\norm{F(u)}+\eF}{\sqrt\mu-\eJ},\label{eq:nd-length}\\
+ f(z)&\le\eF+\eJ\,\frac{\norm{F(u)}+\eF}{\sqrt\mu-\eJ}+\frac H2\Bigl(\frac{\norm{F(u)}+\eF}{\sqrt\mu-\eJ}\Bigr)^{2}.\label{eq:nd-value}
+\end{align}
+Since $\norm{F(u)}\le f(u)/\gamma$, the right-hand side of \eqref{eq:nd-value} is at most
+\[
+ \eF+\frac{\eJ}{\kappa_J}\bigl(f(u)+\gamma\eF\bigr)+\frac{H}{2\kappa_J^{2}}\bigl(f(u)+\gamma\eF\bigr)^{2},\qquad\kappa_J=\gamma\bigl(\sqrt\mu-\eJ\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\Fhat=\Fhat(u)$, $\Jhat=\Jhat(u)$ and $\hat Q(d')=\phi(\Fhat+\Jhat d')+\frac H2\norm{d'}^{2}$. The smallest singular
+value of $J(u)$ is at least $\sqrt\mu$, so that of $\Jhat$ is at least $\sqrt\mu-\eJ>0$ by Weyl's inequality. Hence
+$\Jhat\Jhat^{\T}$ is invertible, and $\hat d=-\Jhat^{\T}(\Jhat\Jhat^{\T})^{-1}\Fhat$ satisfies
+\[
+ \Fhat+\Jhat\hat d=0,\qquad\norm{\hat d}\le\frac{\norm{\Fhat}}{\sqrt\mu-\eJ}\le\frac{\norm{F(u)}+\eF}{\sqrt\mu-\eJ}.
+\]
+Since $d$ minimizes $\hat Q$ and $\phi(0)=0$,
+\begin{equation}\label{eq:nd-compare}
+ \phi(\Fhat+\Jhat d)+\frac H2\norm d^{2}\le\hat Q(\hat d)=\frac H2\norm{\hat d}^{2}.
+\end{equation}
+As $\phi\ge0$, this gives $\norm d\le\norm{\hat d}$, which is \eqref{eq:nd-length}. By \cref{lem:basic}(a),
+\eqref{eq:model-error}, \eqref{eq:nd-compare}, $H\ge L$ and $\norm d\le\norm{\hat d}$,
+\begin{align*}
+ f(z)&\le\phi\bigl(F(u)+J(u)d\bigr)+\frac L2\norm d^{2}\le\phi(\Fhat+\Jhat d)+\eF+\eJ\norm d+\frac L2\norm d^{2}\\
+ &\le\frac H2\norm{\hat d}^{2}-\frac{H-L}{2}\norm d^{2}+\eF+\eJ\norm d\le\frac H2\norm{\hat d}^{2}+\eF+\eJ\norm{\hat d},
+\end{align*}
+which is \eqref{eq:nd-value}.
+\end{proof}
+
+The lemma does not use a test, and the bound on $\norm d$ is what distinguishes it from
+\cref{thm:inexact-adaptive}(d): there the tilt $\eJ\norm d$ of the model is bounded through the quadratic term, which
+costs $\eJ^{2}/(2c)$, and here through the length of the step, which is proportional to the residual. We checked
+\eqref{eq:nd-length}, \eqref{eq:nd-value}, the first bound of \cref{thm:inexact}(b) and \cref{lem:root-step}
+numerically on several thousand random systems (script \texttt{experiments/check\_new\_lemmas.py}); no violation
+occurred.
+
+\subsection{Relative and mixed errors}
+\label{app:relative}
+
+Let $E_k^{+}=E_k+2e_{f,k}$ collect all errors of iteration $k$, with $E_k$ the quantity $E$ of
+\cref{thm:inexact-adaptive}(b) for the error levels of that iteration. The errors are \emph{relative} in the sense
+of \citet{polyak1987introduction} if $E_k^{+}\le\eta\,\Dec_{\bar H_c}(u_k)$, a fraction of the model decrease (the analog
+of a gradient error $\norm{\hat g-\nabla f}\le\eta\norm{\nabla f}$); in the sense of \citet{nemirovski1983problem}, who
+measure accuracy relative to the variation of $f$, if $E_k^{+}\le\eta\Delta_{k-1}$; and in the relative scale of
+\citet{nesterov2009unconstrained} if $f\ge0$ and $E_k^{+}\le\eta f(x_{k-1})$. For instance, residual errors
+$\norm{\Fhat-F}\le\eta\norm F$ with a $\gamma$-sharp $\phi$ and $g\ge0$ give $\eF\le\eta f/\gamma$. The errors are
+\emph{mixed} if an absolute part $\alpha$ is added.
+
+\begin{corollary}[Relative and mixed errors]\label{cor:relative}
+Let the model PL inequality hold and $\ell=\frac\lambda2\min\{1,H_{\rm ref}/\bar H_c\}$.
+\begin{enumerate}\itemsep1pt
+\item[(a)] Let the errors be of Polyak type with $\eta<\frac12$. Then
+$f(x_k)\le f(x_{k-1})-(\frac12-\eta)\Dec_{\bar H_c}(u_k)$. Hence
+$\min_{k\le N}\norm{G_{\bar H_c}(u_k)}^{2}\le\frac{4\bar H_c\Delta}{(1-2\eta)N}$ (this part does not need the PL inequality), and
+$\Delta_N\le(1+(1-2\eta)\ell)^{-N}\Delta$: there is no floor.
+\item[(b)] Let $E_k^{+}\le\alpha+\eta(\Delta_{k-1}+\nu\fstar)$ with $\eta<\ell$, where $\nu=0$ for errors of
+Nemirovski--Yudin type and $\nu=1$ for errors in Nesterov's relative scale. Then
+\[
+ \Delta_N\le(1-\ell+\eta)^{N}\Delta+\frac{\alpha+\nu\eta\fstar}{\ell-\eta}.
+\]
+\end{enumerate}
+\end{corollary}
+
+Thus relative errors leave no floor at a root in all three senses. The floors of absolute parts and of errors in
+Nesterov's scale with $\fstar>0$ cannot be removed: with mixed errors the best accuracy after $k$ observations is
+known exactly (\cref{thm:interval}), and for $\fstar>0$ residual errors relative in Nesterov's scale force an
+excess of order $\eta\fstar$ for $\phi=\norm\cdot_1$ and of order $\eta^{2}\fstar$ for $\phi=\norm\cdot$
+(\cref{prop:relative-lower}). For the Euclidean norm the floor of (b) is thus of first order in $\eta$ and the lower
+bound of second order.
+
+\begin{proof}[Proof of \cref{cor:relative}]
+By the model PL inequality and \cref{lem:basic}(c), as in the proof of \cref{thm:transfer-general}(d),
+$\frac12\Dec_{\bar H_c}(u)\ge\frac\lambda2\min\{1,H_{\rm ref}/\bar H_c\}\Delta(u)=\ell\Delta(u)$.
+
+(a) By \eqref{eq:inexact-certified} and $E_k^{+}\le\eta\Dec_{\bar H_c}(u_k)$,
+$f(x_k)\le f(x_{k-1})-(\frac12-\eta)\Dec_{\bar H_c}(u_k)$. Summing and using $\norm{G_{\bar H_c}}^{2}\le2\bar H_c\Dec_{\bar H_c}$
+gives the stationarity bound. The same certificate from $u_k$, $f(x_k)\le f(u_k)-(\frac12-\eta)\Dec_{\bar H_c}(u_k)$, shows
+$\Delta_k\le\Delta(u_k)$. Hence $\Delta_k\le\Delta_{k-1}-(1-2\eta)\ell\Delta(u_k)\le\Delta_{k-1}-(1-2\eta)\ell\Delta_k$, that is,
+$\Delta_k\le\Delta_{k-1}/(1+(1-2\eta)\ell)$.
+
+(b) If the comparison succeeds, $\Delta_k\le(1-\ell)\Delta(y_k)+E_k\le(1-\ell)\Delta_{k-1}+E_k+2e_{f,k}$ by (b) of
+\cref{thm:inexact-adaptive} and $\Delta(y_k)\le\Delta_{k-1}+2e_{f,k}$; otherwise $\Delta_k\le\Delta(w_k)+2e_{f,k}\le(1-\ell)\Delta_{k-1}+E_k^{+}$.
+Thus $\Delta_k\le(1-\ell)\Delta_{k-1}+E_k^{+}\le(1-\ell+\eta)\Delta_{k-1}+\alpha+\nu\eta\fstar$, and unrolling,
+$\Delta_N\le(1-\ell+\eta)^{N}\Delta+(\alpha+\nu\eta\fstar)\sum_{j<N}(1-\ell+\eta)^{j}$.
+\end{proof}
+
+\begin{proposition}[Floors under relative residual errors]\label{prop:relative-lower}
+Let $\eta\in(0,1]$, $n=1$, $m=2$, $g=0$ and $F_\pm(x)=(x\mp\eta,\,1)$. At every query $x$ the observations
+$\Fhat(x)=(x,1)$, $\Jhat(x)=(1,0)^{\T}$ and $\fhat(x)=\phi(\Fhat(x))$ are admissible for both instances:
+$\norm{\Fhat(x)-F_\pm(x)}=\eta\le\eta\norm{F_\pm(x)}$, $\Jhat=J$ and $\abs{\fhat(x)-f_\pm(x)}\le\eta\le\eta f_\pm(x)$. For
+$\phi=\norm\cdot_1$, $\fstar=1$ on both instances and every output $\hat x$ has $\max_\pm\bigl(f_\pm(\hat x)-\fstar\bigr)\ge\eta=\eta\fstar$.
+For $\phi=\norm\cdot$, $\fstar=1$ and $\max_\pm\bigl(f_\pm(\hat x)-\fstar\bigr)\ge\sqrt{1+\eta^{2}}-1\ge\frac{\eta^{2}}{1+\sqrt2}$.
+\end{proposition}
+
+\begin{proof}
+The admissibility claims follow from $\norm{F_\pm(x)}\ge1$ and the $1$-Lipschitz continuity of the norms in the
+coordinate $x$. The two instances produce identical transcripts, so every method returns the same $\hat x$ on both, and
+$\max_\pm\abs{\hat x\mp\eta}\ge\eta$. For $\phi=\norm\cdot_1$ this is the
+excess; for $\phi=\norm\cdot$ the excess is $\sqrt{(\hat x\mp\eta)^{2}+1}-1\ge\sqrt{\eta^{2}+1}-1=\eta^{2}/(\sqrt{1+\eta^{2}}+1)$.
+\end{proof}
+
+The $\ell_1$ norm on $\R^{2}$ is $\sqrt2$-Lipschitz. Dividing $\phi$ by $\sqrt2$ gives an instance of \cref{ass:standing}
+with the same ratio of the excess to $\fstar$. The Jacobians are constant, so any $L>0$ is admissible.
+
+\subsection{Selecting a point from saved models}
+
+\begin{lemma}[Selection]\label{lem:select}
+Let $M>0$, let $u_1,\dots,u_N$ be the visited points, and let the measured linearizations at them have errors at most $\eF$ and $\eJ$. Let
+$\hat T_k$ and $T_k$ minimize the measured and the exact $Q_{u_k,M}$, $\hat s_k=\norm{\hat T_k-u_k}$ and
+$\hat k\in\argmin_k\hat s_k$. Then
+\[
+ \norm{G_M(u_{\hat k})}^{2}\le16\min_{k\le N}\norm{G_M(u_k)}^{2}+40M\eF+50\eJ^{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $k$, put $h=\norm{T_k-\hat T_k}$, $s=\hat s_k$ and $t=\norm{T_k-u_k}$. Adding the strong-convexity inequalities of the
+exact and the measured objective at their minimizers, and using \eqref{eq:model-error},
+$Mh^{2}\le2\eF+\eJ(s+t)$. Since $t\le s+h$, this gives $Mh^{2}\le2\eF+\eJ(2s+h)$, and with $\eJ h\le\frac M2h^{2}+\frac{\eJ^{2}}{2M}$ and
+$8M\eJ s\le2M^{2}s^{2}+8\eJ^{2}$,
+\[
+ M^{2}t^{2}\le2M^{2}s^{2}+2M^{2}h^{2}\le4M^{2}s^{2}+8M\eF+10\eJ^{2}.
+\]
+Exchanging the roles of the two minimizers gives
+$M^{2}s^{2}\le4M^{2}t^{2}+8M\eF+10\eJ^{2}$. With $\norm{G_M(u_k)}=Mt$, the minimality of $\hat s_{\hat k}$ gives the claim.
+\end{proof}
+
+No new oracle call is needed: the saved measured linearizations are reused, and one subproblem per visited point is
+solved at the common curvature $M$. If $\bar H_c$ is unknown, $M=M_N$ (the largest accepted curvature) can be used. Since
+$\norm{T_H(u)-u}$ is nonincreasing in $H$ (\cref{lem:basic}(d)), $\norm{G_{\bar H_c}(u)}\le\frac{\bar H_c}{M_N}\norm{G_{M_N}(u)}$.

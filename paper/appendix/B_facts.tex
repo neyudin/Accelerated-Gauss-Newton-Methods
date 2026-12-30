@@ -1,0 +1,237 @@
+\section{Basic Facts}
+\label{app:facts}
+
+\paragraph{General form of the methods.} The main text states the methods with the test \eqref{eq:test}
+and a backtracking that starts from half of the last accepted curvature. All proofs are given for the
+following more general rule with two parameters $\theta\in[0,1)$ and $\sigma\ge1$. A step $z=T_H(y)$ is
+accepted if
+\begin{equation}\label{eq:test-theta}
+ f(z)\le m_y(z)+(1-\theta)\frac H2\norm{z-y}^{2},
+\end{equation}
+and the backtracking of iteration $k$ starts from $H_{k-1}/\sigma$ and doubles the curvature until
+\eqref{eq:test-theta} holds. The main text is the case $\theta=0$, $\sigma=2$. We write
+\begin{equation}\label{eq:Hbar}
+ \Hbar=\max\Bigl\{H_0,\frac{2L}{1-\theta}\Bigr\}
+\end{equation}
+for the bound on the accepted curvatures (\cref{lem:backtracking}); $\Hbar=2L$ in the setting of the main
+text, and $\Hbar=L$ if $L$ is known and used as a fixed curvature. In this appendix ``the test'' means
+\eqref{eq:test-theta}.
+
+\paragraph{Notation.} For $u\in\dom g$ we write $\Delta(u)=f(u)-\fstar$ for the objective gap,
+$\Delta_k=\Delta(x_k)$, so that $\Delta_0=\Delta$, and $\Lev=\{x\in\dom g:\ f(x)\le f(x_0)\}$ for the level set of
+$x_0$. The linearized loss is $\phi_y(z)=\phi\bigl(F(y)+J(y)(z-y)\bigr)$, so that $m_y=\phi_y+g$, and
+\[
+ Q_{u,H}(w)=m_u(w)+\frac H2\norm{w-u}^{2},\qquad T_H(u)=\argmin Q_{u,H},\qquad \Dec_H(u)=f(u)-\min Q_{u,H}.
+\]
+We call $\Dec_H(u)$ the \emph{model decrease}. For $u\in\dom g$ the function $Q_{u,H}$ is proper, closed
+and $H$-strongly convex, so $T_H(u)$ exists and is unique. The \emph{upper-model inequality} of
+\cref{lem:basic}(e) is the only property of an accepted step that most proofs use.
+
+\begin{lemma}[Model and step]\label{lem:basic}
+Let \cref{ass:standing} hold, $u\in\dom g$ and $0<H\le H'$.
+\begin{enumerate}\itemsep1pt
+\item[(a)] $\abs{f(z)-m_u(z)}\le\frac L2\norm{z-u}^{2}$ for $z\in\dom g$, and
+$Q_{u,H}(w)\ge Q_{u,H}(T_H(u))+\frac H2\norm{w-T_H(u)}^{2}$ for all $w$.
+\item[(b)] $\Dec_H(u)\ge\frac H2\norm{T_H(u)-u}^{2}=\frac{\norm{G_H(u)}^{2}}{2H}$.
+\item[(c)] $\Dec_{H'}(u)\le\Dec_H(u)$ and $H'\Dec_{H'}(u)\ge H\Dec_H(u)$.
+\item[(d)] $\norm{T_{H'}(u)-u}\le\norm{T_H(u)-u}$ and $\norm{G_H(u)}\le\norm{G_{H'}(u)}$.
+\item[(e)] If $z=T_H(u)$ passes the test, then $f(z)\le f(u)-\Dec_H(u)-\theta\frac H2\norm{z-u}^{2}$ and
+$f(z)\le m_u(w)+\frac H2\norm{w-u}^{2}$ for every $w$ (upper-model inequality).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $z\in\dom g$ the segment $[u,z]$ lies in the open convex set of \cref{ass:standing}, and
+$F(z)-F(u)-J(u)(z-u)=\int_0^1\bigl(J(u+s(z-u))-J(u)\bigr)(z-u)\,ds$ has norm at most
+$\int_0^1Ls\norm{z-u}^{2}ds=\frac L2\norm{z-u}^{2}$. Since $\phi$ is $1$-Lipschitz, $\abs{\phi(F(z))-\phi_u(z)}\le\frac
+L2\norm{z-u}^{2}$, and $g$ cancels in $f-m_u$. The second claim is the quadratic growth of an $H$-strongly convex function at its minimizer.
+
+(b) Take $w=u$ in (a): $f(u)=m_u(u)=Q_{u,H}(u)\ge Q_{u,H}(T_H(u))+\frac H2\norm{u-T_H(u)}^{2}$.
+
+(c) The first inequality holds because $Q_{u,H}\le Q_{u,H'}$ pointwise. For the second, let $T=T_H(u)$ and
+$w=u+\frac{H}{H'}(T-u)$. By convexity of $m_u$ and $m_u(u)=f(u)$,
+\[
+ \Dec_{H'}(u)\ge f(u)-m_u(w)-\frac{H'}2\norm{w-u}^{2}\ge\frac H{H'}\bigl(f(u)-m_u(T)\bigr)-\frac{H}{H'}\cdot\frac
+ H2\norm{T-u}^{2}=\frac H{H'}\Dec_H(u).
+\]
+
+(d) Let $d=T_H(u)-u$ and $d'=T_{H'}(u)-u$. Adding $Q_{u,H}(u+d)\le Q_{u,H}(u+d')$ and
+$Q_{u,H'}(u+d')\le Q_{u,H'}(u+d)$ gives $(H'-H)(\norm{d'}^{2}-\norm{d}^{2})\le0$, hence $\norm{d'}\le\norm{d}$ (trivially if
+$H'=H$). The optimality conditions $-Hd\in\partial m_u(u+d)$, $-H'd'\in\partial m_u(u+d')$ and monotonicity of
+$\partial m_u$ give $(H+H')\ip{d}{d'}\ge H\norm{d}^{2}+H'\norm{d'}^{2}$. With the Cauchy--Schwarz inequality,
+$(\norm{d}-\norm{d'})(H\norm{d}-H'\norm{d'})\le0$. If $\norm d>\norm{d'}$ this gives $H\norm d\le H'\norm{d'}$; if
+$\norm d=\norm{d'}$ the same holds because $H\le H'$. Thus $\norm{G_H(u)}=H\norm d\le H'\norm{d'}=\norm{G_{H'}(u)}$.
+
+(e) By \eqref{eq:test-theta}, $f(z)\le Q_{u,H}(z)-\theta\frac H2\norm{z-u}^{2}$, and $Q_{u,H}(z)=\min Q_{u,H}=f(u)-\Dec_H(u)\le
+Q_{u,H}(w)$.
+\end{proof}
+
+\begin{definition}[Pair and weak convexity constants]\label{def:pair-constants}
+The \emph{pair constant} is the smallest $r\ge0$ with
+\begin{equation}\label{eq:pair}
+ m_y(z)\le f(z)+\frac r2\norm{z-y}^{2}\qquad\text{for all }y,z\in\dom g,
+\end{equation}
+and the \emph{weak convexity constant} is the smallest $\rho\ge0$ for which $\Phi=\phi\circ F$ satisfies the chord
+inequality
+\[
+ \Phi((1-a)x+az)\le(1-a)\Phi(x)+a\Phi(z)+\frac\rho2a(1-a)\norm{x-z}^{2}
+ \qquad (x,z\in\dom g,\ 0\le a\le1).
+\]
+\end{definition}
+The model is
+minorizing in the sense of \eqref{eq:minorizing} if and only if $r=0$.
+
+\begin{lemma}[Pair constant]\label{lem:pair}
+Under \cref{ass:standing}, \eqref{eq:pair} holds with $r=L$, and \eqref{eq:pair} with constant $r$ implies the chord
+inequality for $\Phi=\phi\circ F$ with constant $r$. Hence $\rho\le r\le L$. If $r=0$, then $f$ is convex.
+\end{lemma}
+
+\begin{proof}
+The first claim is \cref{lem:basic}(a). Let $x,z\in\dom g$, $a\in[0,1]$ and $w=(1-a)x+az$. The function $\phi_w$ is convex
+and $\phi_w(w)=\Phi(w)$, and \eqref{eq:pair} with $y=w$ reads $\phi_w(\cdot)\le\Phi(\cdot)+\frac r2\norm{\cdot-w}^{2}$.
+Since $\norm{x-w}=a\norm{x-z}$ and $\norm{z-w}=(1-a)\norm{x-z}$,
+\[
+ \Phi(w)\le(1-a)\phi_w(x)+a\phi_w(z)\le(1-a)\Phi(x)+a\Phi(z)+\frac r2\bigl((1-a)a^{2}+a(1-a)^{2}\bigr)\norm{x-z}^{2},
+\]
+and $(1-a)a^{2}+a(1-a)^{2}=a(1-a)$. For $r=0$ this is convexity of $\Phi$,
+and $g$ is convex.
+\end{proof}
+
+If $\phi$ is nondecreasing in each coordinate and every $F_i$ is convex, then $F(z)\ge F(y)+J(y)(z-y)$ componentwise and
+$\phi(F(z))\ge\phi_y(z)$, so $r=0$; for affine $F$, $\phi_y=\Phi$.
+
+\begin{lemma}[Backtracking]\label{lem:backtracking}
+The test \eqref{eq:test-theta} holds for every $H\ge L/(1-\theta)$. Every curvature accepted by \cref{alg:agn,alg:agnr}, and
+hence every $M_k$, is at most $\bar H=\max\{H_0,2L/(1-\theta)\}$. In $N$ iterations of \cref{alg:agnr} the number of
+trial steps, each costing one residual evaluation, is at most $N(1+\log_2\sigma)+\log_2^{+}(\bar H/H_0)$. In
+\cref{alg:agn} the same bound holds for the trials at the points $y_k$, and a second step from $x_{k-1}$, taken when the comparison fails, costs at most
+$1+\log_2(\sigma\bar H/H_k)$ trials.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:basic}(a), $f(z)\le m_u(z)+\frac L2\norm{z-u}^{2}\le m_u(z)+(1-\theta)\frac H2\norm{z-u}^{2}$ if
+$(1-\theta)H\ge L$. A backtracking that starts from $H_{\rm s}$ either accepts $H_{\rm s}$ or accepts $H=2H'$ after
+rejecting $H'<L/(1-\theta)$. Thus the accepted value is at most $\max\{H_{\rm s},2L/(1-\theta)\}$. Since
+$H_{\rm s}=H_{k-1}/\sigma\le H_{k-1}$, induction over $k$ gives $H_k\le\bar H$, and the start $H_k/\sigma$ of the second step is
+covered in the same way. In iteration $t$ of \cref{alg:agnr} the accepted value is $H_t=2^{j_t}H_{t-1}/\sigma$ after
+$j_t+1$ trials, so $j_t=\log_2(\sigma H_t/H_{t-1})$ and
+\[
+ \sum_{t=1}^{N}(j_t+1)=N(1+\log_2\sigma)+\log_2\frac{H_N}{H_0}\le N(1+\log_2\sigma)+\log_2^{+}\frac{\bar H}{H_0}.
+\]
+A second step started from $H_k/\sigma$ and accepted at $H'\le\bar H$ needs $1+\log_2(\sigma H'/H_k)$ trials.
+\end{proof}
+
+The threshold $L/(1-\theta)$ cannot be lowered in general. Take $F(x)=1-x+\frac L2x^{2}$ on $\R$, whose derivative is
+$L$-Lipschitz, $\phi=\abs\cdot$, $g=0$, $u=0$ and $\theta=\frac12$. For $H\ge1$ the step is $T_H(0)=1/H$, and the test reads
+$\abs{1-\frac1H+\frac L{2H^{2}}}\le\abs{1-\frac1H}+\frac H4\cdot\frac1{H^{2}}$. This holds if and only if $H\ge2L=L/(1-\theta)$.
+
+\subsection{Error bounds and PL inequalities}
+
+\begin{definition}[Sharp loss]\label{def:sharp-loss}
+For $0<\gamma\le1$, a loss $\phi$ is $\gamma$-sharp if
+\[
+ \phi(0)=0,\qquad \forall v\in\R^m,\qquad \phi(v)\ge\gamma\norm v.
+\]
+\end{definition}
+The
+norm $\phi=\norm\cdot$ is $1$-sharp. ``LEB'' abbreviates the error bound of \cref{def:leb}, which is a bound on
+the linearized problem.
+
+\begin{lemma}[Classes with the error bound]\label{lem:leb-examples}
+\begin{enumerate}\itemsep1pt
+\item[(a)] Let $g=0$, $\phi$ be $\gamma$-sharp and $J(u)J(u)^{\T}\succeq\mu I_m$ for $u\in\Lev$. Then $\fstar=0$ and the
+LEB holds with $\kappa=\gamma\sqrt\mu$ and $w=u-J(u)^{+}F(u)$.
+\item[(b)] Let the model be minorizing, $\Xstar\ne\emptyset$ and $f(x)-\fstar\ge\kappa\dist(x,\Xstar)$ on $\Lev$. Then the
+LEB holds with constant $\kappa$ and $w$ the projection of $u$ onto $\Xstar$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $u\in\Lev$, $J=J(u)$ and $w=u-J^{\T}(JJ^{\T})^{-1}F(u)$. Then $F(u)+J(w-u)=0$, so $m_u(w)=\phi(0)=0$, and
+$\norm{w-u}^{2}=\ip{(JJ^{\T})^{-1}F(u)}{F(u)}\le\norm{F(u)}^{2}/\mu\le f(u)^{2}/(\gamma^{2}\mu)$. Thus $w$ satisfies the
+LEB with the level $0$ in place of $\fstar$. The argument of \cref{thm:transfer-general}(c) below uses only this property, so with
+$0$ in place of $\fstar$ the plain step with $H=L$ from $u\in\Lev$ stays in $\Lev$ and satisfies
+$f(T_L(u))\le\Gamma(f(u))$, where $\Gamma$ is the function of \cref{thm:transfer-general}(c) with $L$ for $\bar H$. Since
+$\Gamma(s)\le s-\frac{\kappa^{2}}{2L}$ for $Ls\ge\kappa^{2}$ and $\Gamma(s)\le s/2$ otherwise, the
+values along the plain iteration from $x_0$ tend to $0$. Hence $\fstar\le0$, and $f\ge0$ gives $\fstar=0$.
+
+(b) The set $\Xstar$ is closed and convex because $f$ is closed and convex (\cref{lem:pair}). For its projection $w$ of $u$,
+$m_u(w)\le f(w)=\fstar$ because $r=0$, and $\norm{w-u}=\dist(u,\Xstar)\le(f(u)-\fstar)/\kappa$.
+\end{proof}
+
+
+The meaning of the constant $\kappa$ and the two phases of the GN method that it implies are discussed after
+\cref{def:leb}; see \cref{fig:kappa} and \eqref{eq:leb-step}. Polyak--{\L}ojasiewicz conditions on $\norm F$ lead to
+one-step bounds of the same kind (\cref{lem:pl-examples}). The following level-set curve lemma is due to \citet{yudin2026optimal}.
+
+\begin{lemma}[Distance to a lower level]\label{lem:curve}
+Let $\phi=\norm{\cdot}$, $g=0$, $\mu>0$, $c\ge0$ and $f(x)>c$, and let $\norm{J(y)^{\T}F(y)}^{2}\ge\mu(f(y)^{2}-c^{2})$ for every $y$
+with $f(y)\le f(x)$. Then for every $b\in[c,f(x))$ there is $z$ with $f(z)=b$ and
+\[
+ \norm{z-x}\le\frac{\sqrt{f(x)^{2}-c^{2}}-\sqrt{b^{2}-c^{2}}}{\sqrt\mu}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $h(y)=\sqrt{\max\{f(y)^{2}-c^{2},0\}}$, $a=\sqrt\mu$ and $t=\sqrt{b^{2}-c^{2}}$, so $0\le t<h(x)$ and $h$ is
+continuous. At every $y$ with $t<h(y)\le h(x)$ we have $c<f(y)\le f(x)$, $h$ is differentiable with $\nabla
+h(y)=J(y)^{\T}F(y)/h(y)$, and $\norm{\nabla h(y)}\ge a$. Let $R=(h(x)-t)/a$ and let $B$ be the closed ball of radius $R$
+around $x$. Suppose that $h\ne t$ on $B$. Then $h>t$ on $B$ by continuity along segments from $x$. Let $w$ minimize $h$
+on $B$, put $\eta=(h(w)-t)/(2a)>0$, and let $z$ minimize $\Psi(y)=h(y)+a\sqrt{\norm{y-x}^{2}+\eta^{2}}$ on $B$. Comparison
+with $x$ gives $\Psi(z)\le h(x)+a\eta$, hence $h(z)\le h(x)$. On the boundary of $B$,
+$\Psi(y)>h(w)+aR=h(x)+2a\eta$, so $z$ is interior, $\Psi$ is differentiable at $z$ and $\nabla\Psi(z)=0$, which gives
+$\norm{\nabla h(z)}=a\norm{z-x}/\sqrt{\norm{z-x}^{2}+\eta^{2}}<a$, a contradiction. Hence some $w\in B$ has $h(w)=t$, so
+$f(w)\le b$, and by continuity of $f$ on $[x,w]$ some $z\in B$ has $f(z)=b$. Finally $\norm{z-x}\le R$.
+\end{proof}
+
+\begin{definition}[Model PL inequality]\label{def:mpl}
+The problem satisfies the model PL inequality with $\lambda\in(0,1]$ at the curvature $H_{\rm ref}$ if
+$\Dec_{H_{\rm ref}}(u)\ge\lambda\,\Delta(u)$ for all $u\in\Lev$.
+\end{definition}
+
+This is the counterpart of the proximal PL inequality of \citet{karimi2016linear} for the model
+\eqref{eq:model}. The next lemma shows that the PL inequality for $\norm F$ used by \citet{yudin2026optimal}
+implies it, both for $\fstar=0$ and for $\fstar>0$.
+
+\begin{lemma}[PL systems]\label{lem:pl-examples}
+Let $\phi=\norm{\cdot}$, $g=0$, $\mu>0$ and $\norm{J(y)^{\T}F(y)}^{2}\ge\mu(f(y)^{2}-(\fstar)^{2})$ for $y\in\Lev$. Let $u\in\Lev$,
+$f=f(u)$, $\Delta_u=f-\fstar$ its gap, and let $z=T_H(u)$ with $H\le\bar H$ pass the test.
+\begin{enumerate}\itemsep1pt
+\item[(a)] If $\fstar=0$, then $f(z)\le f-\frac{\mu}{4\bar H}$ for $f\ge\frac{\mu}{2\bar H}$ and $f(z)\le\frac{\bar
+H}{\mu}f^{2}$ otherwise, and $\Dec_{\bar H}(u)\ge\lambda f$ with $\lambda=\min\{\frac12,\frac{\mu}{4\bar Hf(x_0)}\}$.
+\item[(b)] In general, $f(z)-\fstar\le\bigl(1-\frac{\mu}{16\bar Hf+2\mu}\bigr)\Delta_u$ and $\Dec_{\bar H}(u)\ge\lambda\Delta_u$
+with $\lambda=\min\{\frac12,\frac{\mu}{16\bar Hf(x_0)}\}$.
+\end{enumerate}
+Both one-step bounds are nondecreasing functions of $\Delta_u$. If $f(x_0)=0$, every point in $\Lev$ is a root and one may take $\lambda=1$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:basic}(a),(e) and $L\le\bar H$, for every $w$,
+\begin{equation}\label{eq:upper-H}
+ \max\bigl\{f(z),\,f(u)-\Dec_{\bar H}(u)\bigr\}\le m_u(w)+\frac{\bar H}2\norm{w-u}^{2}\le f(w)+\bar H\norm{w-u}^{2}.
+\end{equation}
+(a) For $\delta\in(0,f]$, \cref{lem:curve} with $c=0$ gives $w$ with $f(w)=f-\delta$ and $\norm{w-u}\le\delta/\sqrt\mu$, so
+both quantities in \eqref{eq:upper-H} are at most $f-\delta+\bar H\delta^{2}/\mu$. If $f\ge\frac{\mu}{2\bar H}$, take
+$\delta=\frac{\mu}{2\bar H}$; otherwise take $\delta=f$, which gives $\frac{\bar H}{\mu}f^{2}\le\frac f2$. Hence
+$\Dec_{\bar H}(u)\ge\min\{\frac{\mu}{4\bar H},\frac f2\}\ge\lambda f$ because $f\le f(x_0)$.
+
+(b) Let $\Delta_u>0$ and $s(\tau)=\sqrt{\tau^{2}-(\fstar)^{2}}$. For $\delta\in(0,\Delta_u]$, \cref{lem:curve} with $c=\fstar$
+gives $w$ with $f(w)=f-\delta$ and, since $s(f)^{2}-s(f-\delta)^{2}\le2f\delta$ and $s(f)^{2}\ge\Delta_uf$,
+\[
+ \norm{w-u}^{2}\le\frac{\bigl(s(f)-s(f-\delta)\bigr)^{2}}{\mu}\le\frac1\mu\Bigl(\frac{2f\delta}{s(f)}\Bigr)^{2}\le\frac{4f}{\mu\Delta_u}\delta^{2}.
+\]
+With $\nu=\frac{4\bar Hf}{\mu\Delta_u}$, both quantities in \eqref{eq:upper-H} are at most $f-\delta+\nu\delta^{2}$. If
+$\frac1{2\nu}\le\Delta_u$, the choice $\delta=\frac1{2\nu}$ gives the decrease $\frac1{4\nu}=\frac{\mu}{16\bar Hf}\Delta_u$;
+otherwise $\delta=\Delta_u$ gives at most $\fstar+\nu\Delta_u^{2}<\fstar+\frac12\Delta_u$. Since
+$\max\{1-\frac{\mu}{16\bar Hf},\frac12\}\le1-\frac{\mu}{16\bar Hf+2\mu}$, both claims follow.
+
+Monotonicity: in (a) the two branches are increasing and agree at $f=\frac{\mu}{2\bar H}$; in (b) the function
+$\delta\mapsto\delta-\mu\delta/(16\bar H(\fstar+\delta)+2\mu)$ has derivative at least
+$1-\mu(16\bar H\fstar+2\mu)/(16\bar H\fstar+2\mu)^{2}\ge\frac12$.
+\end{proof}
+
+The same argument, with \eqref{eq:upper-H} in place of the fixed-curvature model bound, applies to the
+three-squares bounds of \citet{yudin2026optimal}: under the nondegeneracy assumption the accepted three-squares step
+satisfies $f(z)\le f\bigl(1-\frac{\mu}{2(\mu+\bar Hf)}\bigr)$, and, if $\bar Hf\le\mu$, also $f(z)\le\frac{3\bar H}{2\mu}f^{2}$
+(the second bound uses the explicit step $-J^{\T}(JJ^{\T}+Hf I)^{-1}F$ with $H\le\bar H$ and the true constant $L\le\bar
+H/2$). The minimum of these bounds is nondecreasing in $f$ and continuous at $\bar Hf=\mu$.

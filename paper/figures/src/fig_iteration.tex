@@ -1,0 +1,49 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{times}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+\definecolor{agnblue}{HTML}{0072B2}
+\definecolor{agnred}{HTML}{D55E00}
+\begin{document}
+\begin{tikzpicture}[>=Stealth,font=\small,
+    pt/.style={circle,fill=black,inner sep=1.3pt},
+    gnstep/.style={->,line width=1.2pt,agnblue},
+    aux/.style={->,line width=0.9pt,gray!70!black,dashed}]
+  %%%%%%%%%%%%%%%%%%%% left panel
+  \begin{scope}
+    \node[anchor=west] at (-0.2,3.6) {\textbf{Case 1:} $f(y_k)\le f(x_{k-1})$. Accelerated step.};
+    % level sets around the solution
+    \foreach \a/\b in {0.7/0.4,1.5/0.85,2.4/1.35,3.3/1.9}{
+      \draw[gray!45] (4.6,1.2) ellipse [x radius=\a cm,y radius=\b cm,rotate=18];}
+    \node[star,star points=5,star point ratio=2.3,fill=black,inner sep=1.1pt] at (4.6,1.2) {};
+    \node[anchor=west] at (4.68,1.02) {$x^{*}$};
+    \node[pt,label=below:{$x_{k-1}$}] (x) at (1.7,0.55) {};
+    \node[pt,label=above:{$v_{k-1}$}] (v) at (3.6,2.75) {};
+    \draw[gray] (x) -- (v);
+    \node[pt,label={[xshift=-9pt,yshift=-2pt]above:{$y_k$}}] (y) at ($(x)!0.42!(v)$) {};
+    \node[pt,fill=agnblue,label={[agnblue]below:{$x_k$}}] (xn) at (3.55,1.05) {};
+    \draw[gnstep] (y) -- node[above,sloped,pos=0.5,font=\footnotesize,agnblue] {GN step} (xn);
+    \node[pt,fill=gray!70!black,label={[gray!50!black]right:{$v_k$}}] (vn) at (5.55,1.9) {};
+    \draw[aux] (v) -- (vn);
+    \node[gray!50!black,font=\footnotesize,align=left,anchor=west,fill=white,inner sep=1.5pt] at (4.25,2.85) {GN step at $y_k$,\\ stretched $\tfrac{k+1}{2}$ times};
+  \end{scope}
+  %%%%%%%%%%%%%%%%%%%% right panel
+  \begin{scope}[xshift=8.3cm]
+    \node[anchor=west] at (-0.2,3.6) {\textbf{Case 2:} $f(y_k)>f(x_{k-1})$. Safeguard.};
+    \foreach \a/\b in {0.7/0.4,1.5/0.85,2.4/1.35,3.3/1.9}{
+      \draw[gray!45] (4.6,1.2) ellipse [x radius=\a cm,y radius=\b cm,rotate=18];}
+    \node[star,star points=5,star point ratio=2.3,fill=black,inner sep=1.1pt] at (4.6,1.2) {};
+    \node[anchor=west] at (4.68,1.02) {$x^{*}$};
+    \node[pt,label=below:{$x_{k-1}$}] (x) at (2.75,0.95) {};
+    \node[pt,label=left:{$v_{k-1}$}] (v) at (0.75,2.85) {};
+    \draw[gray] (x) -- (v);
+    \node[pt,label=left:{$y_k$}] (y) at ($(x)!0.5!(v)$) {};
+    \node[pt,fill=agnblue,label={[agnblue]below:{$x_k$}}] (xn) at (3.95,1.0) {};
+    \draw[gnstep] (x) -- (xn);
+    \node[agnblue,font=\footnotesize,align=left,anchor=north east,fill=white,inner sep=1.5pt] at (4.1,0.55) {GN step from $x_{k-1}$};
+    \draw[->,line width=0.9pt,agnred,dotted] (y) -- (2.6,2.05);
+    \node[agnred,font=\footnotesize,align=left,anchor=west,fill=white,inner sep=1.5pt] at (2.75,2.55) {\textsf{AGN}: also step from $y_k$,\\ keep the better point};
+    \node[font=\footnotesize,align=left,anchor=west,fill=white,inner sep=1.5pt] at (4.3,0.05) {\textsf{AGN-R}: forget the momentum,\\ $v_{k-1}:=x_{k-1}$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

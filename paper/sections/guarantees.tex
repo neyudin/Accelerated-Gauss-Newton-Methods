@@ -1,0 +1,120 @@
+\section{Guarantees with Exact Linearizations}
+\label{sec:guarantees}
+
+Throughout this section \cref{ass:standing} holds, linearizations are exact and $H_0\le2L$, so that
+all accepted curvatures are at most $2L$. In iteration $k$ we denote by $u_k$ the base of a GN step
+whose value bounds $f(x_k)$ from above: $u_k=y_k$ if the comparison succeeded and $u_k=x_{k-1}$
+otherwise. In both cases
+\begin{equation}\label{eq:not-worse}
+ f(u_k)\le f(x_{k-1}),
+\end{equation}
+and this single property drives the first theorem. In iteration bounds, $\log_2\log_2 b$ denotes the
+nonnegative count $\log_2(\max\{1,\log_2 b\})$ for $b>0$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_regimes.pdf}
+\caption{The two regimes: relative gap $(f(x)-\fstar)/(f(x_0)-\fstar)$ against linearizations.
+(a) Nesterov's worst-case convex function, a convex-like problem: GN is slow, the accelerated
+methods are fast. (b) $\ell_1$-regularized logistic regression (WDBC data): the restart variant is
+the fastest. (c) Soft Bellman equations, a nondegenerate system: GN converges quadratically, our
+methods keep this speed, the accelerated prox-linear method does not.}
+\label{fig:regimes}
+\end{figure*}
+
+\subsection{Never worse than Gauss--Newton}
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+The iterates of \cref{alg:agn,alg:agnr} have the following properties.
+\begin{parts}
+\item[(a)] \emph{Transfer principle.} Let $\Gamma$ be a nondecreasing function such that every
+accepted GN step $z=T_H(u)$ with $H\le2L$ from a point $u$ with $f(u)\le f(x_0)$ satisfies
+$f(z)-\fstar\le\Gamma\bigl(f(u)-\fstar\bigr)$. Then for all $k\ge1$
+\begin{equation*}
+ f(x_k)-\fstar\le\Gamma\bigl(f(x_{k-1})-\fstar\bigr).
+\end{equation*}
+\item[(b)] \emph{Stationarity.} For every $N\ge1$,
+\begin{equation*}
+ \min_{1\le k\le N}\norm{G_{2L}(u_k)}^{2}\le\frac{4L\Delta}{N}.
+\end{equation*}
+\item[(c)] \emph{Error bound.} Under the error bound with constant $\kappa$, we have
+$f(x_N)-\fstar\le\eps$ for all
+\begin{equation*}
+ N\ \ge\ \frac{4L\Delta}{\kappa^{2}}+\log_2\log_2\frac{\kappa^{2}}{L\eps}+1 ,
+\end{equation*}
+and the convergence is quadratic at the end: once $2L\bigl(f(x_k)-\fstar\bigr)<\kappa^{2}$,
+\begin{equation*}
+ f(x_{k+1})-\fstar\le\frac{L}{\kappa^{2}}\bigl(f(x_k)-\fstar\bigr)^{2}.
+\end{equation*}
+\end{parts}
+\end{theorem}
+
+\paragraph{Why it is true.} Part (a) takes one line. The point $x_k$ is at least as good as an
+accepted GN step from $u_k$, so its gap is at most $\Gamma$ of the gap of $u_k$, and by
+\eqref{eq:not-worse} and the monotonicity of $\Gamma$ this is at most $\Gamma$ of the gap of
+$x_{k-1}$. The plain method is thus analyzed once, by any argument that ends with a monotone
+function of the gap, and both accelerated methods inherit the result. Part (c) is the instance
+\eqref{eq:leb-step}, and part (b) holds because every iteration decreases $f$ by at least the
+decrease that the model predicts at $u_k$.
+
+\paragraph{What it gives.} For a nondegenerate system, part (c) is the classical two-phase behavior
+of the GN method \citep{nesterov2007modified}, now for an accelerated method that does not know
+$L$; the accelerated prox-linear method has no such bound (\cref{fig:regimes}c).
+Polyak--{\L}ojasiewicz conditions transfer too (\cref{thm:transfer-general}).
+
+\subsection{Faster on convex-like problems}
+
+\begin{theorem}[Accelerated rate]\label{thm:accel}
+Let the model be minorizing and let $x^{*}$ be the point of $\Xstar$ closest to $x_0$. After $K$ iterations of
+\cref{alg:agn},
+\begin{equation}\label{eq:accel}
+ f(x_K)-\fstar\le\frac{2M_K\norm{x_0-x^{*}}^{2}}{(K+1)^{2}}\le\frac{4LR^{2}}{(K+1)^{2}},
+\end{equation}
+where $M_K\le2L$ is the largest curvature accepted so far.
+\end{theorem}
+
+\paragraph{What is new in the proof.} The proof is the potential argument of
+\citet{drusvyatskiy2019efficiency} applied to
+\begin{equation*}
+ P_k=\frac{f(x_k)-\fstar}{M_ka_k^{2}}+\frac12\norm{v_k-x^{*}}^{2},
+\end{equation*}
+which does not increase along the iterations. Two points are new. First, dividing by the running
+maximum $M_k$ makes the potential telescope although the curvature $H_k$ of the GN step may
+decrease. Second, the comparison replaces $z_k$ by a point that is at least as good, and $P_k$
+depends on $x_k$ only through $f(x_k)$, so the safeguard costs nothing in the analysis, and at most
+a second linearization per iteration in practice. Without the minorizing property
+\eqref{eq:accel} holds with an additional term that measures the nonconvexity
+(\cref{thm:accel-general}); stationarity is then covered by \cref{thm:transfer}(b).
+
+\subsection{Sharp convex-like problems and restarts}
+
+If the model is minorizing and $f(x)-\fstar\ge\kappa\dist(x,\Xstar)$, then
+$R\le\Delta/\kappa$, and \eqref{eq:accel} shows that about $4\sqrt{L\Delta}/\kappa$ iterations
+divide the gap by four. When $\fstar$ is known, for instance $\fstar=0$ for a consistent system,
+this can be repeated. The \emph{quarter-restart} method runs \cref{alg:agn} without the comparison
+from a point $\hat x$ until the gap has dropped to a quarter of its value at $\hat x$, and then
+restarts from the current iterate with fresh momentum.
+
+\begin{theorem}[Quarter restarts]\label{thm:restart}
+Let the model be minorizing, let $f(x)-\fstar\ge\kappa\dist(x,\Xstar)$ on the level set of $x_0$, and
+let $\fstar$ be known. The quarter-restart method reaches $f(x)-\fstar\le\eps$ after at most
+\begin{equation*}
+ 8\sqrt{\frac{L\Delta}{\kappa^{2}}}+\log_2\log_2\frac{\kappa^{2}}{L\eps}
+\end{equation*}
+iterations with one linearization each. If $L$ is known and used as the curvature, the first term
+is $4\sqrt2\sqrt{L\Delta/\kappa^{2}}$.
+\end{theorem}
+
+The stages before the quadratic phase have lengths that halve from stage to stage, which gives the
+first term; afterwards every stage is a single GN step. A decrease by a general factor $q$ gives
+the constant $\sqrt{2/q}\,/(1-\sqrt q)$ in place of $4\sqrt2$, which is minimal at $q=\frac14$;
+halving gives $4+2\sqrt2$.
+
+\paragraph{Uniform optimality.} With a known $L$, the leading linearization counts of \algname{AGN}
+are within the factors $3264$, $204$ and $9.3$ of the lower bounds for stationarity, for
+nondegenerate systems and, as $\eps\to0$, for convex-like problems; the quarter-restart method is
+within the factor $13.9$ on sharp convex-like problems (\cref{cor:uniform}). The factors are crude
+because the lower bounds have small constants. What matters is that \emph{one} method is within a
+constant factor of the first three lower bounds at once. On nondegenerate systems no method of GN
+type beats the GN method by more than a constant: acceleration there cannot gain, it must only not
+lose, and this is what the transfer principle guarantees.

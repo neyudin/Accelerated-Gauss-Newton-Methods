@@ -1,0 +1,48 @@
+\section{Open Problems and Future Work}
+\label{app:future}
+
+\paragraph{Adaptive methods.} \Cref{alg:agn,alg:agnr} estimate the Jacobian Lipschitz constant by backtracking, and the
+bounds of \cref{thm:transfer,thm:accel} hold without knowledge of $\kappa$, $\mu$, $r$ or $\rho$. Three choices still depend on
+quantities that are rarely known: the level $\fstar$ of the quarter restarts (\cref{thm:restart}), the allowance
+$\beta\ge\eF+\ef+\eJ^{2}/(2c)$ of the inexact test (\cref{thm:inexact-adaptive}), and the batch sizes of \cref{prop:batch}, which depend on
+$\sigma_F$, $\sigma_J$ and $\eps$. For the first, restarts can be triggered by the computed model decrease instead of the gap,
+or run on a grid of levels as in the sharpness-adaptive schemes of \citet{roulet2020sharpness} and \citet{renegar2022simple};
+for the second and the third, the error levels can be estimated from repeated calls or from the spread of the block means.
+Whether such rules keep the orders of \cref{tab:det,tab:accuracy} is open.
+
+\paragraph{$(L_0,L_1)$-smoothness.} If $\norm{J(x)-J(y)}\le(L_0+L_1\norm{J(x)})\norm{x-y}$ and $\norm{J}\le G$, then
+the Jacobian bound in \cref{ass:standing} holds with $L=L_0+L_1G$. Moreover, the two-sided model bound holds at $y$
+with the local constant $L_0+L_1\norm{J(y)}$, so the backtracking of \cref{sec:setting} accepts curvatures of this size.
+Bounds in terms of the local constants are open, since the potential of \cref{thm:accel} is normalized by the running maximum
+$M_k$, which keeps the largest curvature seen so far. Clipped steps, as for gradient methods \citep{zhang2020why}, and a
+potential normalized by a local curvature are two possible routes.
+
+\paragraph{Markov noise.} In \cref{prop:batch} the blocks of the median-of-means estimate are independent. If the samples come
+from a Markov chain, as in reinforcement learning, consecutive samples are dependent, and the sample means are biased unless
+the chain starts from its stationary law. Ergodic stochastic methods \citep{duchi2012ergodic} and accelerated methods with
+Markovian noise \citep{beznosikov2023first} pay a factor of the order of the mixing time in the sample count, and we expect the
+same for the batch sizes of \cref{prop:batch}, for example with blocks separated by gaps of a few mixing times. Heavy tails
+under Markov sampling need more care, because the moment bound then holds only for the stationary law.
+
+\paragraph{Hidden convexity.} \Cref{prop:hidden} uses hidden convexity only through the curve $u_t$, and
+\cref{thm:root} covers the sharp case with $c=F$. Three questions remain. First, for merely hidden convex problems
+with sampled linearizations, the inequality \eqref{eq:hidden-step} with errors requires a residual accuracy of the
+order $\eps^{2}\mu_c^{2}/(LD^{2})$ in each of $O(LD^{2}/(\mu_c^{2}\eps))$ iterations, which gives a total of order
+$\eps^{-5}$ residual samples for finite variance. This does not improve on the order $\eps^{-3}$ that
+\citet{fatkhullin2024hidden} prove for stochastic subgradients of $f$, although the two oracles are not comparable,
+and we do not know the optimal order for either. Second, the momentum of \cref{alg:agn} is not known to help under
+hidden convexity, where the model is not minorizing in the original variables. Third, with a constraint set the
+curve $u_t$ stays feasible while the Newton point of \cref{def:leb} may not, and a version of \cref{thm:root} with
+constraints is open.
+
+\paragraph{Other directions.} (i) \emph{Total sample count for stationary points.} \Cref{prop:batch} settles the batch
+per linearization, and \cref{thm:root} the total number of residual samples at nondegenerate roots. For stationary
+points of general problems the optimal total, with batches that grow along the run or with variance reduction as in
+\citet{zhang2022stochastic}, is open. (ii)
+\emph{Acceleration under relative errors.} For relative errors we prove the transfer regimes (\cref{cor:relative}) but not the
+accelerated rate, whose potential accumulates errors additively. (iii) \emph{Compression.} In distributed least squares the
+separate accuracies of \cref{thm:inexact} suggest compressing Jacobians with error $O(\eps)$ and residuals with error
+$O(\eps^{2}/\bar H)$. The communication complexity of such schemes is open. (iv) \emph{Nonconvex constraints.} Constraints
+enter through the convex function $g$. Manifold constraints would need retractions inside the model. (v) \emph{Higher-order
+models.} Models that keep second-order information about $F$ could give local convergence of higher order at a higher cost per
+step.

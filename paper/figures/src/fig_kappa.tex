@@ -1,0 +1,30 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{times}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[x=1.55cm,y=0.50cm,>=Stealth,font=\small]
+  % axes
+  \draw[->,gray!70] (0,0) -- (5.0,0) node[below] {$x$};
+  \draw[->,gray!70] (0,0) -- (0,5.4);
+  % graph of f = |F|: F(x) = (4-x) + 0.15 (4-x)^2
+  \draw[line width=1.1pt,black] plot[domain=0.62:4,samples=60] (\x,{(4-\x)+0.15*(4-\x)*(4-\x)});
+  \draw[line width=1.1pt,black] plot[domain=4:4.75,samples=10] (\x,{(\x-4)});
+  \node[anchor=west] at (1.2,5.0) {$f(x)=\lVert F(x)\rVert$};
+  % point u = 1: f = 4.35, slope -1.9, tangent root w = 3.2895
+  \coordinate (U) at (1,4.35);
+  \coordinate (W) at (3.2895,0);
+  \draw[blue!70!black,line width=0.9pt] (0.74,4.844) -- (3.2895,0);
+  \fill (U) circle (1.6pt);
+  \draw[dashed,gray] (1,0) -- (U);
+  \node[below] at (1,0) {$u$};
+  \fill[blue!70!black] (W) circle (1.6pt) node[below] {$w$};
+  \fill (4,0) circle (1.6pt) node[below] {$x^{*}$};
+  \node[blue!70!black,anchor=west,align=left] at (2.45,3.0) {linearization of $F$ at $u$:\\ slope at least $\kappa$};
+  % brace for the distance
+  \draw[<->] (1,-1.45) -- node[below] {$\lVert w-u\rVert\le \dfrac{f(u)}{\kappa}$} (3.2895,-1.45);
+  % height
+  \draw[<->] (0.45,0) -- node[left,xshift=1pt] {$f(u)$} (0.45,4.35);
+  \draw[dotted,gray] (0.45,4.35) -- (U);
+\end{tikzpicture}
+\end{document}

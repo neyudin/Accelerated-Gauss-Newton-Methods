@@ -1,0 +1,17 @@
+% Written by experiments/make_main_figures.py from results/root_sampling.json.
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Noise & Method & median & $90\%$ quantile & residual samples & Jacobian samples \\
+\midrule
+Gaussian & GN, growing residual batch, $b_J=256$ & $1.95\cdot10^{-3}$ & $2.49\cdot10^{-3}$ & $5.59\cdot10^{6}$ & $2.05\cdot10^{3}$ \\
+ & GN, equal batches & {\boldmath$1.92\cdot10^{-3}$} & $2.49\cdot10^{-3}$ & $5.59\cdot10^{6}$ & $5.59\cdot10^{6}$ \\
+ & GN, fixed batches & $1.29\cdot10^{-1}$ & $1.56\cdot10^{-1}$ & $2.00\cdot10^{5}$ & $4.99\cdot10^{4}$ \\
+ & SGD on $\frac12\norm F^{2}$ (tuned) & $1.22\cdot10^{-2}$ & $1.39\cdot10^{-2}$ & $2.00\cdot10^{6}$ & $2.00\cdot10^{6}$ \\
+\midrule
+Student $t_{1.5}$ & GN, growing residual batch, $b_J=256$ & $1.87\cdot10^{-1}$ & $2.12\cdot10^{-1}$ & $1.20\cdot10^{6}$ & $1.28\cdot10^{3}$ \\
+ & GN, growing batch, plain mean & {\boldmath$1.27\cdot10^{-1}$} & $1.61\cdot10^{-1}$ & $1.20\cdot10^{6}$ & $1.28\cdot10^{3}$ \\
+ & GN, equal batches & $1.88\cdot10^{-1}$ & $2.12\cdot10^{-1}$ & $1.20\cdot10^{6}$ & $1.20\cdot10^{6}$ \\
+ & GN, fixed batches & $1.83\cdot10^{0}$ & $2.37\cdot10^{0}$ & $1.99\cdot10^{5}$ & $5.02\cdot10^{4}$ \\
+ & SGD on $\frac12\norm F^{2}$ (tuned) & $2.01\cdot10^{-1}$ & $2.90\cdot10^{-1}$ & $2.00\cdot10^{6}$ & $2.00\cdot10^{6}$ \\
+\bottomrule
+\end{tabular}

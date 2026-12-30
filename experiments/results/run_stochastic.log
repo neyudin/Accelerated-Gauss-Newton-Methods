@@ -1,0 +1,23 @@
+gauss S-AGN-R, b_J = b_F/16, MoM done
+gauss S-AGN-R, b_J = b_F/16, mean done
+gauss S-AGN-R, b_J = b_F, MoM done
+gauss S-GN, b_J = b_F/16, MoM done
+gauss Adam 0.0003 done
+gauss Adam 0.001 done
+gauss Adam 0.003 done
+gauss Adam 0.01 done
+gauss SAA done
+student S-AGN-R, b_J = b_F/16, MoM done
+student S-AGN-R, b_J = b_F/16, mean done
+student S-AGN-R, b_J = b_F, MoM done
+student S-GN, b_J = b_F/16, MoM done
+student Adam 0.0003 done
+student Adam 0.001 done
+student Adam 0.003 done
+student Adam 0.01 done
+student SAA done
+finite Full batch AGN-R done
+finite S-AGN-R, without replacement done
+finite S-AGN-R, with replacement done
+finite S-AGN-R, loopless VR done
+finite done

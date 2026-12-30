@@ -1,0 +1,17 @@
+name = "AcceleratedGN"
+version = "0.1.0"
+defaultTargets = ["AcceleratedGN"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "7a751b750301cb7ae12b59be70b5fb38b0e2d39a"
+
+[[lean_lib]]
+name = "AcceleratedGN"
+
+[[lean_lib]]
+name = "GaussNewtonPrior"
+srcDir = "prior"
+roots = ["ConvexSmoothLower", "GaussNewtonNondegenerate", "GaussNewtonStationarity", "Implementation", "LongTails.Algorithms.InnerQuadraticProductSpan", "LongTails.Algorithms.ScalarRegularizedGaussNewton", "LongTails.Definitions.FixedSetup", "LongTails.Definitions.GaussNewtonNormalSolve", "LongTails.Proofs.CompositeProx", "LongTails.Proofs.Execution", "LongTails.Proofs.GaussNewtonDualInverse", "LongTails.Proofs.GaussNewtonDualRates", "LongTails.Proofs.GaussNewtonMajorization", "LongTails.Proofs.GaussNewtonPLLocalRate", "LongTails.Proofs.GaussNewtonPLSlope", "LongTails.Proofs.GaussNewtonPerspective", "LongTails.Proofs.GaussNewtonRootDistance", "LongTails.Proofs.GaussNewtonStationarity", "LongTails.Proofs.GaussNewtonThreeSquaresPL", "LongTails.Proofs.GaussNewtonWeakConvexity", "LongTails.Proofs.GaussNewtonWoodbury", "LongTails.Proofs.InnerChebyshevSpectral", "LongTails.Proofs.InnerQuadraticModelEmbedding", "LongTails.Proofs.InnerQuadraticProductSpan", "LongTails.Proofs.InnerQuadraticProductSpanConditioned", "LongTails.Proofs.NearZeroSumCalculus", "LongTails.Proofs.OracleLowerBounds", "LongTails.Proofs.UndampedGaussNewtonCycle", "LongTails.Setups.GaussNewtonStationaryTrap", "LongTails.Setups.InnerQuadraticProductSpan", "LongTails.Setups.InnerQuadraticProductSpanConditioned", "LongTails.Setups.UndampedGaussNewtonCycle", "LongTails.Template", "LowerBlocks", "LowerChain", "LowerElbow", "LowerFloor", "LowerLift", "LowerNDScalar", "LowerScalar", "LowerScaling", "LowerSmooth", "LowerSpan", "Secular", "SecularRoot", "UpperBacktracking", "UpperCurve", "UpperInexact", "UpperModels", "UpperPhases", "UpperRates", "UpperRun", "UpperSolvable", "YueBlocks", "YueLower", "YuePL"]

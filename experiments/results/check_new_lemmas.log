@@ -1,0 +1,8 @@
+one inexact step, part (i): max of s+ - B(s) : -0.019516041197542734
+one inexact step, part (ii): instances 1542  max of f(z) - tau/2 : -0.00024913864925456654
+instances: 5998
+max violation of the model bound       : -6.2196522809260915e-15
+max violation of the step-length bound : -2.4879172610741893e-08
+max relative violation of local bound  : -0.0003439892389110527
+max relative violation of global bound : -0.009600345043630212
+ALL PASSED

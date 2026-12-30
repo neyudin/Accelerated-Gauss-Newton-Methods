@@ -1,0 +1,265 @@
+\section{Proofs for Section~\ref{sec:guarantees}}
+\label{app:proofs}
+
+We prove the results of \cref{sec:guarantees} for the general rule of \cref{app:facts}, with the curvature
+bound $\Hbar$ of \eqref{eq:Hbar}. The statements of the main text are the case $\Hbar=2L$. In complexity
+bounds, $\log_2\log_2t$ stands for $\max\{0,\log_2\log_2t\}$ if $t>1$ and for $0$ otherwise, and
+$\ln^{+}t=\max\{0,\ln t\}$.
+
+\subsection{The transfer theorem}
+
+In iteration $k$ of either method let $u_k$ be the point and $H_k'$ the curvature of the accepted step that
+certifies $x_k$: $(u_k,H_k')=(y_k,H_k)$ if the comparison succeeded and $(u_k,H_k')=(x_{k-1},H')$ otherwise; in
+\cref{alg:agnr}, $u_k$ is the point $y$ of line~8 and $H_k'$ the curvature accepted there. We say that the plain step has the \emph{one-step bound}
+$\Gamma:[0,\infty)\to\R$ if every step $z=T_H(u)$ with $H\le\Hbar$ from $u\in\Lev$ that passes the test satisfies
+$\Delta(z)\le\Gamma(\Delta(u))$.
+
+\begin{theorem}[General form of \cref{thm:transfer}]\label{thm:transfer-general}
+Let \cref{ass:standing} hold. The iterates of \cref{alg:agn,alg:agnr} satisfy:
+\begin{enumerate}\itemsep1pt
+\item[(a)] \emph{Transfer.} If $\Gamma$ is a nondecreasing one-step bound, then $\Delta_k\le\Gamma(\Delta_{k-1})$ for all
+$k\ge1$, and hence $\Delta_N\le\Gamma^{N}(\Delta)$.
+\item[(b)] \emph{Stationarity.} $f(x_k)\le f(x_{k-1})-\Dec_{H_k'}(u_k)$, and the iteration $k^\star\le N$ with the smallest
+computed decrease $\Dec_{H_k'}(u_k)$ satisfies $\norm{G_{\Hbar}(u_{k^\star})}^{2}\le2\Hbar\Delta/N$.
+\item[(c)] \emph{Error bound.} Under the error bound with constant $\kappa$, (a) holds with
+\[
+ \Gamma(s)=s-\frac{\kappa^{2}}{2\Hbar}\ \text{ for }\Hbar s\ge\kappa^{2},\qquad
+ \Gamma(s)=\frac{\Hbar s^{2}}{2\kappa^{2}}\ \text{ otherwise.}
+\]
+Hence $\Delta_N\le\eps$ for all $N\ge\frac{2\Hbar\Delta}{\kappa^{2}}+\log_2\log_2\frac{2\kappa^{2}}{\Hbar\eps}+1$, and
+$\Delta_{k+1}\le\frac{\Hbar}{2\kappa^{2}}\Delta_k^{2}$ once $\Hbar\Delta_k<\kappa^{2}$.
+\item[(d)] \emph{PL.} Under the model PL inequality (\cref{def:mpl}),
+$\Delta_k\le\bigl(1-\lambda\min\{1,H_{\rm ref}/\Hbar\}\bigr)\Delta_{k-1}$. For $\phi=\norm\cdot$, $g=0$ and
+$\norm{J^{\T}F}^{2}\ge\mu(f^{2}-(\fstar)^{2})$ on $\Lev$, we have $\Delta_N\le\eps$ for all
+\[
+ N\ge\frac{4\Hbar\Delta}{\mu}+\log_2\log_2\frac{\mu}{\Hbar\eps}+1\quad\text{if }\fstar=0,\qquad
+ N\ge\frac{36\Hbar\Delta}{\mu}+\Bigl(18+\frac{32\Hbar\fstar}{\mu}\Bigr)\ln^{+}\frac{\max\{\fstar,\mu/\Hbar\}}{\eps}\quad\text{if }\fstar>0 .
+\]
+\end{enumerate}
+\end{theorem}
+
+Let $\bar z_k=T_{H_k'}(u_k)$ be the accepted step that certifies $x_k$: $\bar z_k=z_k$ if the comparison
+succeeded and $\bar z_k=w_k$ otherwise in \cref{alg:agn}, and $\bar z_k=x_k$ in \cref{alg:agnr}. The points $v_k$ lie in
+$\dom g$ because they minimize objectives that contain $a_kg$, so $y_k\in\dom g$. In both methods
+\begin{equation}\label{eq:certify}
+ f(u_k)\le f(x_{k-1}),\qquad H_k'\le\bar H,\qquad \bar z_k\ \text{passes the test},\qquad f(x_k)\le f(\bar z_k),
+\end{equation}
+by the comparison or the restart, \cref{lem:backtracking} and $x_k\in\{z_k,w_k\}$ with the smaller value. By
+\cref{lem:basic}(e),
+\begin{equation}\label{eq:certified-decrease}
+ f(x_k)\le f(\bar z_k)\le f(u_k)-\Dec_{H_k'}(u_k)\le f(x_{k-1})-\Dec_{H_k'}(u_k),
+\end{equation}
+so $f(x_k)$ is nonincreasing and all $x_k$ and $u_k$ lie in $\Lev$.
+
+\begin{proof}[Proof of \cref{thm:transfer-general}]
+(a) By \eqref{eq:certify}, the definition of $\Gamma$ and its monotonicity,
+$\Delta_k\le\Delta(\bar z_k)\le\Gamma(\Delta(u_k))\le\Gamma(\Delta_{k-1})$. Induction with the monotonicity of $\Gamma$ gives
+$\Delta_N\le\Gamma^{N}(\Delta)$.
+
+(b) Summing \eqref{eq:certified-decrease} over $k\le N$ gives $\sum_{k\le N}\Dec_{H_k'}(u_k)\le f(x_0)-f(x_N)\le\Delta$, so the
+smallest term is at most $\Delta/N$. By \cref{lem:basic}(b),(c) and $H'_k\le\bar H$,
+$\norm{G_{\bar H}(u_k)}^{2}\le2\bar H\Dec_{\bar H}(u_k)\le2\bar H\Dec_{H_k'}(u_k)$ for every $k$, in particular for $k^\star$.
+
+(c) Let $u\in\Lev$, $H\le\bar H$, let $z=T_H(u)$ pass the test, and let $w$ be the point of the LEB. For
+$w_t=u+t(w-u)$, $t\in[0,1]$, convexity of $m_u$ and $m_u(u)=f(u)$ give $m_u(w_t)\le(1-t)f(u)+t\fstar$, and
+$\norm{w_t-u}\le t\Delta(u)/\kappa$. By \cref{lem:basic}(e),
+\begin{equation}\label{eq:leb-family}
+ \Delta(z)\le(1-t)\Delta(u)+\frac{\bar Ht^{2}\Delta(u)^{2}}{2\kappa^{2}}\qquad\text{for all }t\in[0,1].
+\end{equation}
+The choice $t=\min\{1,\kappa^{2}/(\bar H\Delta(u))\}$ gives $\Delta(z)\le\Gamma(\Delta(u))$ with $\Gamma$ as stated. Both
+pieces of $\Gamma$ are increasing and they agree, with value $\kappa^{2}/(2\bar H)$, at $\bar Hs=\kappa^{2}$, so $\Gamma$ is
+nondecreasing and (a) applies.
+
+For the count let $\nu_k=\bar H\Delta_k/\kappa^{2}$. If $\nu_k\ge1$, then $\nu_{k+1}\le\nu_k-\frac12$; if $\nu_k<1$, then
+$\nu_{k+1}\le\nu_k^{2}/2$. Since $\nu_k$ is nonincreasing, the indices with $\nu_k\ge1$ are $0,\dots,K-1$ for some $K$, and if
+$K\ge1$ then $1\le\nu_{K-1}\le\nu_0-\frac{K-1}{2}$, so $K\le\max\{0,2\nu_0-1\}$. For $k\ge K$ the numbers $\omega_k=\nu_k/2<\frac12$
+satisfy $\omega_{k+1}\le\omega_k^{2}$, so $\omega_{K+j}\le2^{-2^{j}}$, that is, $\Delta_{K+j}\le\frac{2\kappa^{2}}{\bar
+H}2^{-2^{j}}$, which is at most $\eps$ for $j\ge\log_2\log_2\frac{2\kappa^{2}}{\bar H\eps}$. As $\Delta_k$ is nonincreasing, every
+$N\ge\max\{0,2\nu_0-1\}+\bigl\lceil\log_2\log_2\frac{2\kappa^{2}}{\bar H\eps}\bigr\rceil$ gives $\Delta_N\le\eps$, and the bound of
+the theorem is larger. Once $\bar H\Delta_k<\kappa^{2}$, $\Delta_{k+1}\le\frac{\bar
+H}{2\kappa^{2}}\Delta_k^{2}$.
+
+(d) By \eqref{eq:certified-decrease} and \cref{lem:basic}(c),
+$\Delta_k\le\Delta(u_k)-\Dec_{\bar H}(u_k)$. If $H_{\rm ref}\le\bar H$, \cref{lem:basic}(c) gives $\bar H\Dec_{\bar H}\ge H_{\rm
+ref}\Dec_{H_{\rm ref}}$; otherwise $\Dec_{\bar H}\ge\Dec_{H_{\rm ref}}$. Hence $\Dec_{\bar H}(u_k)\ge\lambda\min\{1,H_{\rm ref}/\bar
+H\}\Delta(u_k)$, and $\Delta_k\le(1-\lambda\min\{1,H_{\rm ref}/\bar H\})\Delta(u_k)\le(1-\lambda\min\{1,H_{\rm ref}/\bar
+H\})\Delta_{k-1}$. For the PL systems, \cref{lem:pl-examples} gives nondecreasing one-step bounds with $\bar H$ for $L$, and
+(a) applies. The counts follow as in \citet{yudin2026optimal}. We repeat the argument. Let $f_k=f(x_k)$.
+
+\emph{$\fstar=0$.} With $q_k=\bar Hf_k/\mu$, at most $K\le\max\{0,\frac{4\bar H\Delta}{\mu}-1\}$ indices have $q_k\ge\frac12$,
+because each of them decreases $f$ by $\frac{\mu}{4\bar H}$ while $f$ stays at least $\frac{\mu}{2\bar H}$. Afterwards
+$q_{k+1}\le q_k^{2}$ and $q_K<\frac12$, so $q_{K+j}\le2^{-2^{j}}\le\frac{\bar H\eps}{\mu}$ for
+$j=\lceil\log_2\log_2\frac{\mu}{\bar H\eps}\rceil$, and $K+j\le\frac{4\bar H\Delta}{\mu}+\log_2\log_2\frac{\mu}{\bar H\eps}+1$.
+
+\emph{$\fstar>0$.} Let $c_{\bar H}=\max\{\fstar,\mu/\bar H\}$ and let $K$ count the indices with $f_k\ge\max\{2\fstar,\mu/\bar H\}$.
+For them $\Delta_k\ge f_k/2$ and $16\bar Hf_k+2\mu\le18\bar Hf_k$, so $\Delta_k-\Delta_{k+1}\ge\frac{\mu}{36\bar H}$ and $K\le\frac{36\bar
+H\Delta}{\mu}$. For $k\ge K$, $16\bar Hf_k+2\mu\le32\bar H\fstar+18\mu$ and $\Delta_K<c_{\bar H}$, so
+$\Delta_{K+j}\le\bigl(1-\frac{1}{18+32\bar H\fstar/\mu}\bigr)^{j}c_{\bar H}\le\eps$ for $j\ge(18+\frac{32\bar
+H\fstar}{\mu})\ln^{+}\frac{c_{\bar H}}{\eps}$.
+\end{proof}
+
+\subsection{The accelerated rate}
+
+\begin{theorem}[General form of \cref{thm:accel}]\label{thm:accel-general}
+Let \cref{ass:standing} hold, let $x^{*}\in\Xstar$ and $R=\norm{x_0-x^{*}}$, let $r$ and $\rho$ be the constants of
+\cref{lem:pair}, and let $B\ge\sup_k\max\{\norm{x_k-x^{*}},\norm{v_k-x^{*}}\}$ (for instance, the diameter of $\dom g$). After
+$K$ iterations of \cref{alg:agn},
+\begin{equation}\label{eq:accel-general}
+ \Delta_K\le\frac{2M_KR^{2}}{(K+1)^{2}}+\frac{M_K}{M_1}\Bigl(\frac{2rB^{2}}{K+1}+\frac{\rho B^{2}}{2}\Bigr).
+\end{equation}
+If the model is minorizing, the last term vanishes, no $B$ is needed, and $\Delta_K\le2\Hbar R^{2}/(K+1)^{2}$.
+\end{theorem}
+
+For $\rho>0$ the last term of \eqref{eq:accel-general} does not vanish as $K$ grows. The bound is then informative
+only when $\rho B^{2}$ is small compared with the target accuracy, and stationarity is covered by
+\cref{thm:transfer-general}(b). For the accelerated prox-linear method, \citet{drusvyatskiy2019efficiency} have the
+constant $\tilde\mu>L$ in place of $M_K$, and $\max\{(\alpha t_0)^{-1},(\alpha\eta)^{-1}L\}$ with their backtracking
+($\alpha,\eta\in(0,1)$), which does not decrease the curvature.
+
+\begin{proof}
+Fix $k\ge1$ and write $a=a_k$, $y=y_k$, $M=M_k$, $H=H_k$, $\psi_k$ for the objective of \eqref{eq:aux} at
+$(y,v_{k-1})$ with $M$, $\hat w=(1-a)x_{k-1}+av_k$ and $\hat w^{*}=(1-a)x_{k-1}+ax^{*}$. Then
+$\hat w-y=a(v_k-v_{k-1})$ and $\hat w^{*}-y=a(x^{*}-v_{k-1})$.
+
+\emph{Step 1 (the step is dominated by the objective of the momentum step).} By the upper-model inequality of
+\cref{lem:basic}(e) at $w=\hat w$, convexity of $g$ and $H\le M$,
+\[
+ f(z_k)\le\phi_y(\hat w)+g(\hat w)+\frac H2\norm{\hat w-y}^{2}\le\psi_k(v_k)+(1-a)g(x_{k-1}).
+\]
+
+\emph{Step 2 (strong convexity).} $\psi_k$ is $Ma^{2}$-strongly convex with minimizer $v_k$, so
+$\psi_k(v_k)\le\psi_k(x^{*})-\frac{Ma^{2}}{2}\norm{x^{*}-v_k}^{2}$, and $\psi_k(x^{*})=\phi_y(\hat
+w^{*})+ag(x^{*})+\frac{Ma^{2}}2\norm{x^{*}-v_{k-1}}^{2}$.
+
+\emph{Step 3 (pair and chord).} By \eqref{eq:pair} at $(y,\hat w^{*})$ and the chord inequality of $\Phi$,
+\[
+ \phi_y(\hat w^{*})\le\Phi(\hat w^{*})+\frac r2a^{2}\norm{x^{*}-v_{k-1}}^{2}\le(1-a)\Phi(x_{k-1})+a\Phi(x^{*})+\frac
+ r2a^{2}B^{2}+\frac\rho2a(1-a)B^{2}.
+\]
+
+\emph{Step 4 (one iteration).} Combining Steps 1--3 with $f(x_k)\le f(z_k)$ and writing $D_k=\norm{x^{*}-v_k}^{2}$,
+\begin{equation}\label{eq:one-iter}
+ \Delta_k\le(1-a_k)\Delta_{k-1}+\frac{M_ka_k^{2}}2(D_{k-1}-D_k)+e_k,\qquad e_k=\frac r2a_k^{2}B^{2}+\frac\rho2a_k(1-a_k)B^{2}.
+\end{equation}
+
+\emph{Step 5 (telescoping).} Let $P_k=\Delta_k/(M_ka_k^{2})+\frac12D_k$. For $k\ge2$,
+$\frac{1-a_k}{a_k^{2}}=\frac{(k-1)(k+1)}{4}\le\frac{k^{2}}4=\frac1{a_{k-1}^{2}}$ and $M_k\ge M_{k-1}$, so dividing
+\eqref{eq:one-iter} by $M_ka_k^{2}$ and using $\Delta_{k-1}\ge0$ gives $P_k\le P_{k-1}+e_k/(M_ka_k^{2})$. For $k=1$
+we have $a_1=1$ and $P_1\le\frac12R^{2}+e_1/M_1$. Since $M_k\ge M_1$ and $\frac{1-a_k}{a_k}=\frac{k-1}2$,
+\[
+ P_K\le\frac{R^{2}}2+\frac{B^{2}}{M_1}\sum_{k=1}^{K}\Bigl(\frac r2+\frac{\rho(k-1)}4\Bigr)=\frac{R^{2}}2+\frac{B^{2}}{M_1}\Bigl(\frac{rK}2+\frac{\rho K(K-1)}8\Bigr).
+\]
+Finally $\Delta_K\le M_Ka_K^{2}P_K$ with $a_K^{2}=\frac4{(K+1)^{2}}$, and $\frac{K}{(K+1)^{2}}\le\frac1{K+1}$,
+$\frac{K(K-1)}{(K+1)^{2}}\le1$ give \eqref{eq:accel-general}. If $r=0$, then $\rho=0$ by \cref{lem:pair}, $B$ is not used, and $M_K\le\bar H$ by
+\cref{lem:backtracking}.
+\end{proof}
+
+The proof uses the comparison of \cref{alg:agn} only through $f(x_k)\le f(z_k)$, so it also holds for the method without
+the comparison, which is used in the restarts below.
+
+\subsection{Quarter restarts}
+
+The quarter-restart method runs \cref{alg:agn} without the comparison (lines~7--12 become $x_k=z_k$) from a point
+$\hat x_s$, stops the stage at the first $k$ with $f(x_k)-\fstar\le\frac14\bigl(f(\hat x_s)-\fstar\bigr)$, and restarts from
+$\hat x_{s+1}=x_k$ with $v=\hat x_{s+1}$ and $M=0$.
+
+\begin{theorem}[General form of \cref{thm:restart}]\label{thm:restart-general}
+Let the model be minorizing, let $f(x)-\fstar\ge\kappa\dist(x,\Xstar)$ on $\Lev$, and let $\fstar$ be known. The
+quarter-restart method reaches $f(x)-\fstar\le\eps$ after at most
+\[
+ 4\sqrt2\,\sqrt{\frac{\Hbar\Delta}{\kappa^{2}}}+\log_2\log_2\frac{2\kappa^{2}}{\Hbar\eps}
+\]
+iterations, with one linearization each. Restarting after a decrease by the factor $q\in(0,1)$ instead gives the
+constant $\sqrt{2/q}\,/(1-\sqrt q)$ in place of $4\sqrt2$, which is minimal at $q=\frac14$; halving gives $4+2\sqrt2$.
+\end{theorem}
+
+\begin{proof}
+Let $\hat\Delta_s=f(\hat x_s)-\fstar$ and $c_s=\bar H\hat\Delta_s/\kappa^{2}$. Within stage $s$, \cref{thm:accel-general} with $r=0$ and
+$x^{*}$ the projection of $\hat x_s$ onto $\Xstar$ gives, after $k$ iterations,
+$f(x_k)-\fstar\le2\bar H\dist(\hat x_s,\Xstar)^{2}/(k+1)^{2}\le2\bar H\hat\Delta_s^{2}/(\kappa^{2}(k+1)^{2})$. This is at most
+$\hat\Delta_s/4$ as soon as $(k+1)^{2}\ge8c_s$. Hence a stage has length $1$ if
+$c_s\le\frac12$, and length less than $\sqrt{8c_s}$ otherwise. In both cases
+$\hat\Delta_{s+1}\le\hat\Delta_s/4$, so $c_s\le4^{-s}c_0$.
+
+\emph{Stages with $c_s>\frac12$.} Their total length is at most $\sum_{s\ge0}\sqrt{8c_04^{-s}}=2\sqrt{8c_0}=4\sqrt2\sqrt{\bar
+H\Delta/\kappa^{2}}$.
+
+\emph{Stages with $c_s\le\frac12$.} Each is one plain step from $\hat x_s$, because $a_1=1$ and $y_1=v_0=\hat x_s$. The model
+is minorizing and the growth condition holds, so the LEB holds with constant $\kappa$ (\cref{lem:leb-examples}(b)), and
+\eqref{eq:leb-family} with $t=1$ gives $\hat\Delta_{s+1}\le\frac{\bar H}{2\kappa^{2}}\hat\Delta_s^{2}$. The numbers
+$\omega_s=c_s/2\le\frac14$ satisfy $\omega_{s+1}\le\omega_s^{2}$, so after $j$ such stages $\omega\le4^{-2^{j}}=2^{-2^{j+1}}$, which
+is at most $\frac{\bar H\eps}{2\kappa^{2}}$ for $j+1\ge\log_2\log_2\frac{2\kappa^{2}}{\bar H\eps}$. Hence at most $\log_2\log_2\frac{2\kappa^{2}}{\bar H\eps}$ such stages are needed
+(none if this number is not positive).
+
+\emph{Other restart factors.} If a stage ends at the factor $q\in(0,1)$, its length is at most $\sqrt{2c_s/q}$ and
+$c_s\le q^{s}c_0$, so the first phase costs at most $\sqrt{2/q}\,\sqrt{c_0}\sum_{s}q^{s/2}=\frac{\sqrt{2/q}}{1-\sqrt
+q}\sqrt{c_0}$. With $\tau=\sqrt q$ this constant is $\sqrt2/(\tau(1-\tau))$, minimal at $\tau=\frac12$, that is $q=\frac14$,
+where it equals $4\sqrt2$. At $q=\frac12$ it is $\frac{2}{1-1/\sqrt2}=4+2\sqrt2$.
+\end{proof}
+
+If the comparison of \cref{alg:agn} is kept inside each stage, \cref{thm:accel-general} still applies to every stage, the values $f(x_k)$
+do not increase across restarts, and every iteration starts its step from a point not worse than the previous iterate. The
+method then also inherits \cref{thm:transfer-general}, at the price of at most two linearizations per iteration.
+
+\subsection{Uniform optimality}
+
+\begin{corollary}\label{cor:uniform}
+With a known $L$, the leading terms of the numbers of linearizations of \cref{alg:agn} exceed the
+lower bounds of \cref{tab:det} for methods of GN type by at most the factor $3264$ for stationarity,
+$204$ for nondegenerate systems and, as $\eps\to0$, $9.3$ for convex-like problems. \Cref{alg:agnr} has
+half of the first two factors. The quarter-restart method is within the factor $13.9$ on sharp
+convex-like problems at the lower-bound accuracy $\eps=\Delta/7$. Without knowledge of $L$ the factors are at most twice as large.
+\end{corollary}
+
+The factors are crude because the lower bounds have small constants. What matters is that one
+method, \cref{alg:agn}, is within a constant factor of the first three lower bounds at once. The plain method
+needs $\Omega(LR^{2}/\eps)$ linearizations on convex-like problems \citep{nesterov2018lectures},
+and the accelerated prox-linear method has no bound on nondegenerate systems.
+
+\paragraph{Limits of acceleration.} The lower bound of the second column of \cref{tab:det} shows that
+on nondegenerate systems no method of GN type is faster than the GN method by more than a
+constant. The purpose of acceleration there is not to gain but not to lose, and this is what the
+transfer principle guarantees. The same holds for the methods \algname{ATS} and \algname{ATS-R}
+with the one-step bounds of the method of three squares (\cref{app:ats}).
+
+\subsection{Constants of \cref{cor:uniform}}
+
+\begin{proof}[Proof of \cref{cor:uniform}]
+\Cref{alg:agn} uses at most two linearizations per iteration and \cref{alg:agnr} one. Let $\Hbar=cL$, so that $c=1$ if
+$L$ is known and $c=2$ in the setting of the main text, and let $\kappa^{2}=\mu$ for nondegenerate systems. We divide
+the leading terms of our bounds by the lower bounds of \cref{tab:det}. For stationarity,
+$2\cdot\frac{2cL\Delta}{\eps^{2}}\big/\frac{L\Delta}{816\eps^{2}}=3264\,c$. For nondegenerate systems,
+$2\cdot\frac{2cL\Delta}{\mu}\big/\frac{L\Delta}{51\mu}=204\,c$. For minorizing models, as $\eps\to0$,
+$2\sqrt{2cLR^{2}/\eps}\big/\sqrt{3LR^{2}/(32\eps)}=16\sqrt{c/3}<9.3\sqrt c$. Without the factor $2$ in front, the first
+two numbers are the constants of \cref{alg:agnr}. For quarter restarts and the accuracy $\eps=\Delta/7$,
+$4\sqrt2\sqrt c\big/\sqrt{1/6}=8\sqrt3\sqrt c<13.9\sqrt c$. Under the PL inequality with $\fstar=0$ the same computation
+gives $2\cdot\frac{4cL\Delta}{\mu}\big/\frac{L\Delta}{51\mu}=408\,c$.
+\end{proof}
+
+\subsection{Accelerated three squares}
+\label{app:ats}
+
+\begin{lemma}[Three-squares defect]\label{lem:ts-defect}
+For $\tau>0$ and $u\in\R^{m}$, $\norm u\le\frac\tau2+\frac{\norm u^{2}}{2\tau}=\norm u+\frac{(\tau-\norm u)^{2}}{2\tau}$. If
+$\tau=\norm{F(y)}$ and $u=F(y)+aJ(y)(w-v)$, then $\frac\tau2+\frac{\norm u^{2}}{2\tau}\le\norm u+\frac{a^{2}\norm{J(y)}^{2}\norm{w-v}^{2}}{2\norm{F(y)}}$.
+\end{lemma}
+
+\begin{proof}
+The identity is $\frac{\tau}{2}+\frac{\ell^{2}}{2\tau}-\ell=\frac{(\tau-\ell)^{2}}{2\tau}$ with $\ell=\norm u$, and
+$\abs{\norm u-\norm{F(y)}}\le a\norm{J(y)}\norm{w-v}$.
+\end{proof}
+
+For \algname{ATS} the test and both steps use the upper model $q_\tau(F(y)+J(y)(z-y))$ with
+$q_\tau(u)=\frac\tau2+\frac{\norm u^{2}}{2\tau}$. Since $q_\tau\ge\norm\cdot$, the model bound of \cref{lem:basic}(a) shows that the test with $q_\tau$ holds for every
+$H\ge L/(1-\theta)$, so \cref{lem:backtracking} holds. Steps 1 and 2 of the proof of \cref{thm:accel-general} hold verbatim with $q_{\tau_k}$ in
+place of $\phi$. In Step 3, \cref{lem:ts-defect} at $w=x^{*}$, $v=v_{k-1}$ adds
+$\frac12a_k^{2}\norm{J(y_k)}^{2}B^{2}/\norm{F(y_k)}$, which is the pair term with $r$ replaced by
+$r+\norm{J(y_k)}^{2}/\norm{F(y_k)}$. Hence \cref{thm:accel-general} holds for
+\algname{ATS} with $r+\sup_k\norm{J(y_k)}^{2}/\norm{F(y_k)}$ in place of $r$: the accelerated rate survives away from
+roots. The transfer argument uses only \eqref{eq:certify} and the one-step bounds of the three-squares step
+(\cref{lem:pl-examples} and the remark after it), so \cref{thm:transfer-general}(a) holds for \algname{ATS} and
+\algname{ATS-R}. For example, on a nondegenerate system the accepted three-squares step satisfies
+$f(z)\le f-\frac{\mu}{4\Hbar}$ as long as $\Hbar f\ge\mu$, and $\frac{\Hbar f(z)}{\mu}\le\frac34\cdot\frac{\Hbar f}{\mu}$ and
+$\frac{3\Hbar f(z)}{2\mu}\le\bigl(\frac{3\Hbar f}{2\mu}\bigr)^{2}$ afterwards. After at most $\frac{4\Hbar\Delta}{\mu}+2$
+iterations the number $\frac{3\Hbar f(x_k)}{2\mu}$ is therefore at most $\frac{27}{32}$, and from then on it is squared in
+every iteration.

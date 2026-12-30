@@ -1,0 +1,16 @@
+Tall softplus (m=40000, n=400, noise=0) GN final 2.7483595080619343e-13 lin 3 time 2.43
+Tall softplus (m=40000, n=400, noise=0) LM final 7.817420818360763e-15 lin 7 time 22.21
+Tall softplus (m=40000, n=400, noise=0) AGN-R final 2.748183472468746e-13 lin 3 time 2.17
+Tall softplus (m=40000, n=400, noise=0) ATS-R final 8.267994183479952e-15 lin 5 time 3.6
+Tall softplus (m=40000, n=400, noise=0) AGN-R + CountSketch final 1.3432781026937884e-14 lin 4 time 0.35
+Tall softplus (m=40000, n=400, noise=0) AGN-R + SRDCT final 1.3136805127912205e-14 lin 4 time 0.71
+Tall softplus (m=40000, n=400, noise=0) AGN-R + row sampling final 1.3285153427475247e-14 lin 4 time 0.3
+Tall softplus (m=40000, n=400, noise=0) ATS-R + sketch-precond. final 8.17353399154273e-15 lin 5 time 2.28
+Tall softplus (m=40000, n=400, noise=0.1) GN final 20.02768755282521 lin 6 time 4.37
+Tall softplus (m=40000, n=400, noise=0.1) LM final 20.027687552811262 lin 6 time 18.28
+Tall softplus (m=40000, n=400, noise=0.1) AGN-R final 20.02768755282521 lin 6 time 4.33
+Tall softplus (m=40000, n=400, noise=0.1) ATS-R final 20.02768755282524 lin 6 time 4.34
+Tall softplus (m=40000, n=400, noise=0.1) AGN-R + CountSketch final 20.76123431394744 lin 500 time 49.24
+Tall softplus (m=40000, n=400, noise=0.1) AGN-R + SRDCT final 20.7543598049309 lin 500 time 96.9
+Tall softplus (m=40000, n=400, noise=0.1) AGN-R + row sampling final 20.814727109469235 lin 500 time 45.18
+Tall softplus (m=40000, n=400, noise=0.1) ATS-R + sketch-precond. final 20.02768755282524 lin 6 time 2.5

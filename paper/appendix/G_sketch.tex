@@ -1,0 +1,134 @@
+\section{Sketched Linearizations}
+\label{app:sketch}
+
+In this appendix $\phi=\norm\cdot$, $g=0$, $\eta\in[0,1)$ and $c_\eta=\sqrt{(1+\eta)/(1-\eta)}$.
+
+\begin{definition}[Subspace embedding]\label{def:embedding}
+A matrix
+$S\in\R^{l\times m}$ is an \emph{$\eta$-embedding} of a subspace $V\subseteq\R^{m}$ if
+\[
+ \forall v\in V,\qquad (1-\eta)\norm v^{2}\le\norm{Sv}^{2}\le(1+\eta)\norm v^{2}.
+\]
+\end{definition}
+
+\subsection{Sketch-and-solve}
+
+\begin{proposition}[Sketch-and-solve]\label{prop:sketch}
+Let $F(y)\ne0$, let $S$ be an $\eta$-embedding of $\range[F(y),J(y)]$, and let
+$\mhat_y(z)=\frac{\norm{F(y)}}{\norm{SF(y)}}\norm{S(F(y)+J(y)(z-y))}$. Consider the test
+\begin{equation}\label{eq:sketch-test}
+ f(z)\le\mhat_y(z)+(1-\theta)\tfrac H2\norm{z-y}^{2}+\beta,\qquad\beta=(c_\eta-1)\mhat_y(z),
+\end{equation}
+which is \eqref{eq:test-inexact} with the true residual, for the exact minimizer $z$ of
+$\mhat_y(\cdot)+\frac H2\norm{\cdot-y}^{2}$.
+\begin{enumerate}\itemsep1pt
+\item[(i)] $m_y(z)/c_\eta\le\mhat_y(z)\le c_\eta m_y(z)$ for all $z$.
+\item[(ii)] \eqref{eq:sketch-test} holds for every $H\ge L/(1-\theta)$, so backtracking accepts curvatures at most $\bar H$.
+\item[(iii)] Every accepted step satisfies $f(z)\le c_\eta^{2}\bigl(m_y(w)+\frac{\bar H}2\norm{w-y}^{2}\bigr)$ for all $w$. In particular
+$f(z)\le\frac{1+\eta}{1-\eta}\bigl(f(y)-\Dec_{\bar H}(y)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For $v=F(y)+J(y)(z-y)\in\range[F(y),J(y)]$ we have $\sqrt{1-\eta}\norm v\le\norm{Sv}\le\sqrt{1+\eta}\norm v$, and the same
+bounds hold for $v=F(y)$. Hence the ratio $\mhat_y(z)/m_y(z)=\frac{\norm{F(y)}}{\norm{SF(y)}}\cdot\frac{\norm{Sv}}{\norm v}$ lies in
+$[\sqrt{(1-\eta)/(1+\eta)},\sqrt{(1+\eta)/(1-\eta)}]$ (both sides vanish if $v=0$).
+
+(ii) By \cref{lem:basic}(a) and (i), $f(z)\le m_y(z)+\frac L2\norm{z-y}^{2}\le c_\eta\mhat_y(z)+(1-\theta)\frac
+H2\norm{z-y}^{2}$ if $(1-\theta)H\ge L$, and $c_\eta\mhat_y(z)=\mhat_y(z)+\beta$. The bound on accepted curvatures follows as
+in \cref{lem:backtracking}.
+
+(iii) By \eqref{eq:sketch-test}, $c_\eta\ge1$ and $1-\theta\le1$, then by the minimality of $z$ and by (i),
+\[
+ f(z)\le c_\eta\Bigl(\mhat_y(z)+\frac H2\norm{z-y}^{2}\Bigr)\le c_\eta\Bigl(\mhat_y(w)+\frac H2\norm{w-y}^{2}\Bigr)\le
+ c_\eta^{2}\Bigl(m_y(w)+\frac{H}2\norm{w-y}^{2}\Bigr)
+\]
+for all $w$, and $H\le\bar H$. Minimizing over $w$ gives the second claim, since $c_\eta^{2}=\frac{1+\eta}{1-\eta}$.
+\end{proof}
+
+\paragraph{Consequences.} The one-step bounds of \cref{thm:transfer-general}(c),(d) and \cref{lem:pl-examples} are derived from the
+upper-model inequality $f(z)\le m_u(w)+\frac{\bar H}2\norm{w-u}^{2}$ alone. By (iii) they hold for sketched steps with an
+extra factor $c_\eta^{2}$, and the comparisons of both methods use exact residuals here.
+\begin{itemize}\itemsep1pt
+\item \emph{Root, $\fstar=0$.} Every such bound $\Gamma$ becomes $c_\eta^{2}\Gamma$. If $c_\eta^{2}\Gamma(s)\le s$ for all $s$ on
+$[0,\Delta]$, the values $f(x_k)$ do not increase, all points $u_k$ lie in $\Lev$, and the proof of \cref{thm:transfer-general}(a) gives
+$\Delta_k\le c_\eta^{2}\Gamma(\Delta_{k-1})$. Under the LEB this condition holds if $\eta=0$, or if $0<\eta\le\frac13$ and
+$\Delta\le\frac{(1+\eta)\kappa^{2}}{4\eta\bar H}$, and the local rate stays quadratic:
+$\Delta_{k+1}\le\frac{c_\eta^{2}\bar H}{2\kappa^{2}}\Delta_k^{2}$ once $\bar H\Delta_k<\kappa^{2}$.
+\item \emph{Model PL inequality, $\fstar\ge0$.} With $\lambda'=\lambda\min\{1,H_{\rm ref}/\bar H\}$, (iii) and the argument of
+\cref{thm:transfer-general}(d) give $\Delta(z)\le c_\eta^{2}(1-\lambda')\Delta(u)+(c_\eta^{2}-1)\fstar$. If $\eta<\lambda'/(2-\lambda')$, then
+$c_\eta^{2}(1-\lambda')<1$ and
+\[
+ \Delta_N\le\bigl(c_\eta^{2}(1-\lambda')\bigr)^{N}\Delta+\frac{2\eta\fstar}{(1+\eta)\lambda'-2\eta},
+\]
+provided the model PL inequality holds on $\{x:\ \Delta(x)\le\max\{\Delta,\frac{2\eta\fstar}{(1+\eta)\lambda'-2\eta}\}\}$, which contains
+all iterates by induction. The floor is of order $\eta\fstar/\lambda'$ and vanishes at a root.
+\end{itemize}
+
+\subsection{Gaussian embeddings}
+
+\begin{lemma}[Gaussian sketch]\label{lem:gauss}
+Let $V\subseteq\R^{m}$ be a fixed subspace of dimension $d$, let $\eta,\delta\in(0,1)$, and let $S\in\R^{l\times m}$ have
+independent $\mathcal N(0,1/l)$ entries. If $l\ge32\eta^{-2}\bigl(d\ln9+\ln\frac2\delta\bigr)$, then $S$ is an
+$\eta$-embedding of $V$ with probability at least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+Let the columns of $U\in\R^{m\times d}$ form an orthonormal basis of $V$ and $A=U^{\T}S^{\T}SU-I_d$, a symmetric matrix. The
+claim is $\norm A\le\eta$. For a unit $x\in\R^{d}$ the vector $SUx$ has independent $\mathcal N(0,1/l)$ entries, so
+$l\norm{SUx}^{2}$ has the $\chi^{2}_l$ law and, by the Chernoff bound with $t-\ln(1+t)\ge t^{2}/4$ and $-t-\ln(1-t)\ge t^{2}/2$ on
+$[0,1)$,
+\[
+ \Prob\bigl(\abs{x^{\T}Ax}>t\bigr)=\Prob\bigl(\abs{\norm{SUx}^{2}-1}>t\bigr)\le2e^{-lt^{2}/8},\qquad t\in(0,1).
+\]
+Let $\mathcal N$ be a maximal $\frac14$-separated subset of the unit sphere of $\R^{d}$. It is a $\frac14$-net, and $\abs{\mathcal
+N}\le9^{d}$ by comparing volumes. Choose a unit $x$ with $\norm A=\abs{x^{\T}Ax}$ and $y\in\mathcal N$ with $\norm{x-y}\le\frac14$. Then
+$\abs{x^{\T}Ax-y^{\T}Ay}\le\abs{\ip{Ax}{x-y}}+\abs{\ip{A(x-y)}{y}}\le\frac12\norm A$, so $\max_{y\in\mathcal N}\abs{y^{\T}Ay}\le\frac\eta2$
+implies $\norm A\le\eta$. With $t=\frac\eta2$ and the union bound over $\mathcal N$, the failure
+probability is at most $2\cdot9^{d}e^{-l\eta^{2}/32}\le\delta$.
+\end{proof}
+
+For a linearization at $y$ the relevant subspace is $\range[F(y),J(y)]$, of dimension $d\le n+1$. A fresh sketch drawn after $y$
+is independent of $y$, so the lemma applies conditionally on the past, and failure probabilities $\delta_j$ of the
+linearizations add up. Sparse embeddings (CountSketch) need $l=O(d^{2}/(\eta^{2}\delta))$ rows and are applied in
+$O(\mathrm{nnz}(J))$ time, and subsampled randomized trigonometric transforms need $l=O(\eta^{-2}(d+\ln m)\ln d)$ rows for a
+constant failure probability and are applied in $O(mn\log m)$ time \citep{woodruff2014sketching,clarkson2017low,tropp2011improved}.
+
+\subsection{Sketch-and-precondition}
+
+\begin{proposition}[Preconditioned ridge steps]\label{prop:precond}
+Let $S$ be an $\eta$-embedding of $\range J(y)$. Write $(SJ(y))^{\T}SJ(y)=V\Sigma^2V^{\T}$ with
+$V\in\R^{n\times n}$ orthogonal and $\Sigma$ diagonal and nonnegative. For $\lambda>0$ let $P=V(\Sigma^{2}+\lambda I)^{-1/2}$. Then
+$A=\bigl[\begin{smallmatrix}J(y)\\ \sqrt\lambda I\end{smallmatrix}\bigr]$ satisfies
+$\frac{\norm w^{2}}{1+\eta}\le\norm{APw}^{2}\le\frac{\norm w^{2}}{1-\eta}$ for all $w\in\R^{n}$, so the condition number of $AP$ is at
+most $c_\eta$. Let $d_k=Pw_k$, where $w_k$ is the $k$-th LSQR iterate for $\min_w\norm{APw+(F(y),0)}$ from $w_0=0$, and
+$\mathcal R(d)=\norm{F(y)+J(y)d}^{2}+\lambda\norm d^{2}$. Then
+\[
+ \mathcal R(d_k)-\min\mathcal R\le4\rho^{2k}\norm{F(y)}^{2},\qquad\rho=\frac{c_\eta-1}{c_\eta+1}.
+\]
+For the three-squares surrogate with $\tau=\norm{F(y)}>0$ and $\lambda=H\tau$,
+the objective gap is at most $2\rho^{2k}f(y)$. For $\tau=0$ the zero step solves the norm model.
+Using the surrogate in place of the norm subproblem also incurs the model defect in \cref{lem:ts-defect}.
+\end{proposition}
+
+\begin{proof}
+Since $V^{\T}(J^{\T}S^{\T}SJ+\lambda I)V=\Sigma^{2}+\lambda I$, we get $\norm{SJPw}^{2}+\lambda\norm{Pw}^{2}=\norm w^{2}$. The embedding gives
+$\norm{SJPw}^{2}/(1+\eta)\le\norm{JPw}^{2}\le\norm{SJPw}^{2}/(1-\eta)$, and adding $\lambda\norm{Pw}^{2}$ proves the bounds on
+$\norm{APw}^{2}=\norm{JPw}^{2}+\lambda\norm{Pw}^{2}$. LSQR is mathematically equivalent to the conjugate gradient method on the normal
+equations, so the least-squares gap $\norm{AP(w_k-w_*)}^{2}$ is at most $4\rho^{2k}\norm{APw_*}^{2}$, and
+$\norm{APw_*}\le\norm{F(y)}$ because $APw_*$ is a projection of $-(F(y),0)$. The gap equals $\mathcal R(d_k)-\min\mathcal R$. The
+three-squares objective is $\frac\tau2+\frac{\mathcal R(d)}{2\tau}$, which gives the last claim.
+\end{proof}
+
+The cost of one linearization is the sketch ($O(\mathrm{nnz}(J))$ for CountSketch), one SVD of the $l\times n$ matrix $SJ$
+($O(ln^{2})$), and $k=O(\log\frac1{\rm tol})$ LSQR iterations with one product by $J$, one by $J^{\T}$ and two by $V$ each. For
+dense $J$ this is $O(mn\log\frac1{\rm tol}+ln^{2})$ instead of $O(mn^{2})$ for a dense SVD. The preconditioner depends on
+$\lambda$ only through $(\Sigma^{2}+\lambda I)^{-1/2}$, so the same SVD serves all trial curvatures of a backtracking and all
+iterations of the secular equation of the norm model (\cref{app:implementation}). By \cref{prop:precond} the error is relative to
+$f(y)$ in Nesterov's scale, so a fixed number of LSQR iterations suffices at a root, and $k\ge\log\frac{2f(y)}{\xi}\big/(2\ln\frac1\rho)$
+iterations give an absolute error $\xi$.
+
+If the data are inexact as well, with $\norm{\Fhat(y)-F(y)}\le \eF$ and $\norm{\Jhat(y)-J(y)}\le \eJ$, and $S$ is an $\eta$-embedding of
+$\range[\Fhat(y),\Jhat(y)]$, then $\abs{\norm{Sv}-\norm v}\le\eta\norm v$ on this subspace, and the uncalibrated sketched model
+$\norm{S(\Fhat(y)+\Jhat(y)(z-y))}$ differs from $m_y(z)$ by at most $(1+\eta)(\eF+\eJ\norm{z-y})+\eta\,m_y(z)$. The absolute part and the part relative to the model value then enter
+\cref{thm:inexact-adaptive,cor:relative} separately.

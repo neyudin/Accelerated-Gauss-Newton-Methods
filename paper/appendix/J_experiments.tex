@@ -1,0 +1,333 @@
+\section{Experimental Details and Additional Results}
+\label{app:experiments}
+
+\subsection{Environment and protocol}
+
+All experiments ran on one laptop with an Apple M2 Max processor (12 cores) and 96\,GB of memory under macOS (Darwin 27.2.0),
+with Python 3.12.0, NumPy 2.4.2 and SciPy 1.15.3 \citep{harris2020array,virtanen2020scipy}. NumPy, which computes all SVDs and
+QR factorizations of our code, uses Apple's Accelerate library for BLAS and LAPACK. SciPy, which provides MINPACK, LSQR and the ODE
+solver, is linked to OpenBLAS 0.3.29. Figures were made with Matplotlib 3.10.1 \citep{hunter2007matplotlib}. Every run used one
+thread: the variables \texttt{VECLIB\_MAXIMUM\_THREADS}, \texttt{OPENBLAS\_NUM\_THREADS}, \texttt{OMP\_NUM\_THREADS} and related
+ones were set to $1$ before NumPy was loaded, and threadpoolctl 3.7.0 limited the thread pools. The deterministic runs were repeated three times and the fastest run was kept (one
+run if it took longer than $5$\,s). The iterates do not depend on the repetition. The budget was 5000 linearizations and 60\,s per
+run, and runs stopped at $f(x)-f_{\rm ref}\le10^{-12}(f(x_0)-f_{\rm ref})$. The reference value $\fstar$ of an instance is the smaller of
+the certified or independently computed value $f_{\rm ref}$ and the best value found by any method. A linearization is one
+Jacobian evaluation. Residual evaluations of trial points are recorded separately. Times include everything except problem
+construction. The two experiments behind \cref{fig:regimes}(a) and \cref{fig:sampling} were run separately on a Linux
+virtual machine (two cores of an Intel Xeon processor at 2.3\,GHz) with Python 3.13.18, NumPy 2.5.3 and SciPy 1.18.1. They
+report only counts of linearizations and samples, which do not depend on the hardware. \Cref{fig:regimes,fig:sampling} were
+drawn on the same machine with Matplotlib 3.11.2.
+
+\subsection{Problems}
+
+\Cref{tab:problems} lists the deterministic instances. The NIST StRD problems are the nine nonlinear regression problems
+with the difficulty labels given in their data files, each from both certified starting points. The objective $f=\norm F$ is the Euclidean norm
+of the residual vector and $f_{\rm ref}$ is the square root of the certified residual sum of squares \citep{nist1999strd}. The
+Nesterov--Chebyshev--Rosenbrock (NCR) system \citep{jarre2013nesterov} is $F_1=\frac12(x_1-1)$, $F_{i+1}=x_{i+1}-2x_i^{2}+1$, from $x_0=(-1,1,\dots,1)$. The soft
+Bellman residual is $F(V)=V-\mathcal T(V)$ for an entropy-regularized \citep{haarnoja2017reinforcement} Markov decision process with 60 states, 4 actions,
+discount $0.95$, temperature $0.05$, random transition kernels and Gaussian rewards. Here $\mathcal T$ is the soft Bellman operator and
+$x_0=0$. Softplus regression has $F(x)=\operatorname{softplus}(Ax)-b$ with $A\in\R^{1000\times100}$ of condition number $10^{3}$ and noise
+level $0.5$. The WDBC data \citep{wolberg1995wdbc} have 569 samples and 30 standardized features plus an intercept. The logistic
+residual vectors are the per-sample losses $\log(1+e^{-d_i^{\T}x})$ together with $\sqrt\mu\,x$. The $\ell_1$-regularized
+problems are $f(x)=\max\{F(x),0\}+\lambda\norm x_1$ with $F(x)=1+\frac1N\sum_i\log(1+e^{-d_i^{\T}x})>0$, convex, so the model is
+minorizing. The synthetic instance has $N=2000$ AR(1) Gaussian features with correlation $0.95$, $n=400$ and a 20-sparse
+ground truth. For them $f_{\rm ref}$ comes from L-BFGS-B on the split form $x=u-w$, $u,w\ge0$, with three starts.
+
+\begin{table}[H]
+\caption{Deterministic instances: $m$ residuals, $n$ variables, whether $\fstar=0$ and whether a Lipschitz constant of $J$ is
+available for \algname{APL-8}.}
+\label{tab:problems}
+\centering\small
+\begin{tabular}{llrrcc}
+\toprule
+Group & Instances & $m$ & $n$ & $\fstar=0$ & $L$ known\\
+\midrule
+NIST StRD, lower difficulty & Misra1a & 14 & 2 & no & no\\
+NIST StRD, average difficulty & Lanczos1 & 24 & 6 & no & no\\
+NIST StRD, higher difficulty & MGH09, Thurber, Eckerle4, Rat43, & 6--154 & 2--7 & no & no\\
+ & BoxBOD, Bennett5, MGH10 & & & & \\
+NCR system & $n=6,8$ & $n$ & $n$ & yes & yes\\
+Soft Bellman residual & 60 states & 60 & 60 & yes & coarse estimate\\
+Softplus regression & noise $0.5$ & 1000 & 100 & no & yes\\
+WDBC logistic residuals & $\mu=10^{-2},10^{-4}$ & 600 & 31 & no & yes\\
+$\ell_1$-logistic, WDBC & $\lambda=10^{-3},10^{-4}$ & 1 & 31 & no & yes\\
+$\ell_1$-logistic, synthetic & $\lambda=10^{-3}$ & 1 & 400 & no & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Deterministic benchmark, $27$ instances. For each group: the number of instances solved to
+the relative gap $10^{-8}$ within $5000$ linearizations and $60$ seconds, and the geometric means of
+the ratios to the best method in linearizations and in time (an unsolved instance counts as $64$).
+One instance of the first group is solved by no method. Best values are in bold.}
+\label{tab:summary}
+\centering\small
+\input{tables/tab_main_summary}
+\end{table}
+
+\paragraph{Benchmark.} \Cref{tab:summary} summarizes $27$ instances: nine NIST nonlinear regression
+problems from both certified starting points \citep{nist1999strd}, the
+Nesterov--Chebyshev--Rosenbrock system, a soft Bellman residual, softplus regression, logistic
+residual vectors, and three $\ell_1$-regularized logistic regressions. On the $\ell_1$-regularized
+problems \algname{AGN-R} is the only method that solves all three instances. On systems and least
+squares, the accelerated methods with restarts need about as many linearizations as their plain
+counterparts ($1.49$ against $1.58$ for the norm model, $1.37$ against $1.42$ for three squares),
+as the lower bound for nondegenerate systems suggests, and they win on some of the hardest
+instances: NIST MGH09 from its first start takes $66$ linearizations with \algname{AGN-R} and $321$
+with Levenberg--Marquardt. Overall, Levenberg--Marquardt needs the fewest linearizations on
+Euclidean residuals and is by far the fastest in time, because its steps are compiled code while
+ours perform a dense singular value decomposition in Python. \algname{AGN} pays for its second
+linearization: it is the method with the complete worst-case theory, and \algname{AGN-R} is the one
+we recommend in practice.
+
+\subsection{Deterministic results}
+
+\Cref{tab:det-lin,tab:det-time} give the linearizations and the times to relative accuracy $10^{-8}$ for every instance, and
+\cref{fig:profiles,fig:curves} show performance profiles and convergence curves on four instances. \Cref{tab:summary-full}
+is the summary of \cref{tab:summary} with one more baseline: \algname{APL-8} is the accelerated prox-linear method with the
+fixed curvature $2L$, and \algname{APL-12}, called ``accelerated prox-linear'' in the main text, is its variant with
+backtracking (\cref{app:implementation}). In the summaries, MGH10 from start 1, which no method
+solves, is excluded from the ratios, and times are floored at $0.1$\,ms. \algname{APL-8} needs $L$ and is run only on the
+instances with a known (or, for the soft Bellman residual, roughly estimated) constant. It reaches the target on none of them.
+
+\begin{table}[H]
+\caption{Summary of the deterministic benchmark with all baselines: instances solved, and geometric means of the ratios to
+the best method in linearizations and in time (an unsolved instance counts as $64$). Best values in bold.}
+\label{tab:summary-full}
+\centering\small
+\input{tables/tab_deterministic_summary}
+\end{table}
+
+\begin{table}[H]
+\caption{Linearizations to relative accuracy $10^{-8}$. ``--'': target not reached within the budget; n/a: not applicable
+(\algname{APL-8} needs $L$; TS, LM and \algname{ATS-R} need Euclidean residuals). Best values in bold.}
+\label{tab:det-lin}
+\centering\small
+\input{tables/tab_deterministic_lin}
+\end{table}
+
+\begin{table}[H]
+\caption{Milliseconds to relative accuracy $10^{-8}$ (one thread, fastest of three runs). Notation as in \cref{tab:det-lin}.}
+\label{tab:det-time}
+\centering\small
+\input{tables/tab_deterministic_time}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_profiles.pdf}
+\caption{Performance profiles on the Euclidean instances solved by at least one method: the fraction of instances on which a
+method reaches relative accuracy $10^{-8}$ within the factor $\tau$ of the best method, in linearizations (a) and in time (b).}
+\label{fig:profiles}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_curves.pdf}
+\caption{Relative gap against linearizations. (a), (b): $\ell_1$-regularized logistic regression, where the
+model is minorizing; (c): Nesterov--Chebyshev--Rosenbrock system, $n=8$; (d): NIST Bennett5 from start 1.}
+\label{fig:curves}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Inexact oracles}
+\label{app:inexact-experiment}
+
+\emph{Results.} In the Lotka--Volterra fit, whose residuals and Jacobians are integrated numerically, the tolerance of the
+Jacobian can be raised from $10^{-10}$ to $10^{-4}$ without changing the number of linearizations, while the same tolerance
+for the residuals misses the target, as \cref{thm:inexact} predicts (\cref{tab:lv}). Injected Jacobian errors of up to $0.8$
+of the smallest singular value raise the number of linearizations from $8$ to at most $15$ and leave no floor, residual
+errors leave a floor of their own size, and relative errors leave none at a root (\cref{fig:inexact}).
+
+\emph{Lotka--Volterra model.} The residual compares the logarithms of the model populations with the hare and lynx pelt records
+of the Hudson Bay Company for 1900--1920 (21 years, 42 residuals), as distributed with the Stan case study of
+\citet{carpenter2018predator}. The six parameters (four rates and two initial populations) are optimized on the log scale. Residuals
+are integrated by the DOP853 method with relative tolerance $\tau_F$ and absolute tolerance $10^{-3}\tau_F$, and Jacobians through the
+14 forward sensitivity equations with tolerance $\tau_J$. The reference value $\fstar=1.42080$ comes from LM at tolerance $10^{-12}$
+from two starts. Each method ran from four starting points with at most 60 linearizations, three times for timing.
+\Cref{tab:lv} reports medians over the starts.
+
+\begin{table}[H]
+\caption{Lotka--Volterra fit with integration tolerances $\tau_F$ (residuals) and $\tau_J$ (Jacobians). Median over four starts of
+the linearizations and milliseconds to relative gap $10^{-8}$ (true $f$), ``--'' if the target is missed from some start, and the
+median final relative gap of \algname{AGN-R}. The fastest time is in bold.}
+\label{tab:lv}
+\centering\small
+\input{tables/tab_lv}
+\end{table}
+
+\emph{Injected errors.} On the soft Bellman residual ($\fstar=0$, $\sigma_{\min}(J(x_0))\approx0.049$) the oracle returns $F+e_F u$ and
+$J+e_JG$ with unit $u$ and $\norm G=1$, drawn once (systematic error) or at every call (random error). Relative and mixed errors
+use $e_F=\alpha+\delta\norm F$ and $e_J=\delta\norm J$. \algname{AGN-R} ran for 80 linearizations with five seeds. The floor is the median
+of the last ten true values.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_inexact.pdf}
+\caption{Inexact oracles. (a) Lotka--Volterra fit with tolerances $\tau_F/\tau_J$, \algname{AGN-R}, and LM at tolerance $10^{-12}$. (b)
+Residual errors $e_F$ set a floor $f\approx e_F$. (c) Jacobian errors below $\sigma_{\min}(J(x_0))$ only increase the number of
+linearizations. (d) Relative errors of size $\delta$ leave no floor at the root, and an absolute part $\alpha$ sets one.}
+\label{fig:inexact}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Sketching}
+
+The tall softplus regression has $A\in\R^{40000\times400}$ with condition number $100$ and $b=\operatorname{softplus}(Ax_{\rm true})+\nu\xi$, with
+$\nu=0$ ($\fstar=0$) or $\nu=0.1$ ($\fstar>0$, reference from LM). All sketches have $l=4n=1600$ rows and are drawn afresh at
+every linearization: CountSketch, a subsampled randomized discrete cosine transform, and uniform row sampling for
+sketch-and-solve, and CountSketch for sketch-and-precondition. The budget was 500 linearizations and 120\,s.
+At a root, sketch-and-solve \algname{AGN-R} is ten times faster than the GN method. For $\fstar>0$ every sketch-and-solve
+variant stalls, in line with the floor of order $\eta\fstar$ of \cref{app:sketch}, while sketch-and-precondition converges
+(\cref{fig:sketch}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_sketch.pdf}
+\caption{Tall softplus regression, relative gap against single-thread wall-clock time. (a) Consistent system: sketch-and-solve
+keeps the fast local convergence. (b) Noisy data: every sketch-and-solve variant stalls at a relative gap of about $0.4$, while
+sketch-and-precondition converges and is faster than the dense methods.}
+\label{fig:sketch}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Sampled linearizations}
+\label{app:iv-experiment}
+
+\emph{Model.} Nonlinear instrumental-variable regression estimated by the generalized method of moments
+\citep{hansen1982large}: a sample is $(z,w,y)$
+with instruments $z\sim\mathcal N(0,I_{20})$, regressors $w=\Pi z+v\in\R^{10}$ with $v\sim\mathcal N(0,0.25I)$, and
+$y=\operatorname{softplus}(w^{\T}\theta^{*})+e$, where $e=v_1+\epsilon$ is correlated with $w$ and $\epsilon$ is standard Gaussian or Student $t_{1.5}$
+(infinite variance). The moment map is $F(\theta)=\E[z(y-\operatorname{softplus}(w^{\T}\theta))]\in\R^{20}$ and $f=\norm F$, so $\fstar=0$ in the
+population, and $f$ is evaluated on a fixed sample of $2\cdot10^{5}$ points with the noise-free mean. Jacobian samples do not
+involve $y$ and are light-tailed. Every residual sample evaluation and every Jacobian sample evaluation counts toward the
+budget of $10^{7}$.
+
+\emph{Method.} The stochastic variant of \algname{AGN-R} (S-AGN-R) draws in iteration $t$ a residual batch of size $b_F=\lceil64\cdot2^{t}\rceil$ and
+uses its first $b_J=\lceil b_F/\rho\rceil$ samples ($\rho\in\{1,16\}$) for the Jacobian and for increments. The residual at $x_{t-1}$ is
+estimated from the whole batch, by the mean or by the geometric median of 15 block means (Weiszfeld iterations). The values at
+$y_t$ and at trial points are this estimate plus small-batch increments $\widehat F_{b_J}(z)-\widehat F_{b_J}(x_{t-1})$, whose samples do not
+contain the additive noise. The comparison, the restart and the backtracking are those of \cref{alg:agnr}. S-GN is the same method without extrapolation: it
+takes plain GN steps from $x_{t-1}$ with the same batches. Adam \citep{kingma2015adam} minimizes
+$\frac12\norm F^{2}$ with the unbiased gradient $\Jhat_{B_1}^{\T}\Fhat_{B_2}$ from two independent batches of 256 samples. Its learning
+rate is the best of $\{3\cdot10^{-4},10^{-3},3\cdot10^{-3},10^{-2}\}$ in hindsight ($3\cdot10^{-4}$ for Gaussian and $10^{-3}$ for Student
+noise). The sample average approximation (SAA + LM) draws $N\in\{10^{3},3\cdot10^{3},\dots,10^{6}\}$ samples once and runs MINPACK's LM on
+their average to convergence, at the cost of $N$ sample evaluations per residual or Jacobian evaluation. Each point of its curve is
+one $N$. The online runs use 20 seeds (Adam and SAA + LM, 10 seeds). The iterates of S-AGN-R coincide with those of S-GN up to
+rounding on 13 of the 20 seeds with Gaussian noise and on 8 with Student noise. On the other seeds some comparisons succeed and the
+trajectories differ, but the final values agree to a relative $2\cdot10^{-10}$, since both methods see the same batches.
+
+\emph{Results.} With $10^{7}$ sample evaluations, a Jacobian batch sixteen times smaller than the residual batch lowers the
+median error by the factor $2.3$ (\cref{tab:stochastic}, \cref{fig:stochastic}). Acceleration brings no gain in this
+regime, in agreement with the lower bound for nondegenerate systems.
+
+\emph{Finite data set.} We use a fixed set of $N=20000$ samples with Gaussian noise. The system is over-identified, so $\fstar>0$, and $\fstar$
+comes from LM on the full data. We compare batches without and with replacement ($\rho=16$, batches capped at $N$), the loopless
+control variate with a fixed batch of 1000, $\rho=4$ and refresh probability $0.05$ (a full pass at each refresh), \algname{AGN-R} and LM
+on the full data, and Adam with the best of the learning rates $\{10^{-3},3\cdot10^{-3},10^{-2}\}$ (three seeds each), with ten seeds and a
+budget of $3\cdot10^{6}$ sample evaluations. Sampling without replacement reaches the relative gap $10^{-2}$ after $4.8\cdot10^{4}$ sample
+evaluations (median over seeds), full-batch \algname{AGN-R} after $2.8\cdot10^{5}$ and LM after $1.2\cdot10^{5}$. The relative gap $10^{-8}$
+takes $4.4\cdot10^{5}$, $3.8\cdot10^{5}$ and $1.6\cdot10^{5}$ evaluations. Sampling with replacement ends at the median relative gap
+$2.4\cdot10^{-2}$, the loopless control variate at $4.4\cdot10^{-7}$, and the best Adam run at $1.8\cdot10^{-2}$. The control variate of the code is the first-order
+version $F_i(z)-F_i(s)+F(s)$, not the second-order one of \cref{prop:loopless}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_stochastic.pdf}
+\caption{Sampled linearizations: median (lines) and $90\%$ quantile (bands) of $f(x)/f(x_0)$ against sample evaluations. (a) Online,
+Gaussian noise. (b) Online, Student $t_{1.5}$ noise. (c) Finite data set with $\fstar>0$, relative gap.}
+\label{fig:stochastic}
+\end{figure}
+
+\begin{table}[H]
+\caption{Online instrumental-variable regression: $f(x)/f(x_0)$ at the budget of $10^{7}$ sample evaluations over 20 seeds (Adam: 10
+seeds, best learning rate in hindsight). Best values in bold.}
+\label{tab:stochastic}
+\centering\small
+\input{tables/tab_stochastic}
+\end{table}
+
+\FloatBarrier
+
+\subsection{The worst-case convex-like instance}
+\label{app:hard-convex}
+
+\Cref{fig:regimes}(a) uses the function $F(x)=\frac L4\bigl(\frac12x^{\T}Ax-x_1\bigr)$ with the tridiagonal matrix
+$A=\operatorname{tridiag}(-1,2,-1)$, $n=200$, $L=1$ and $x_0=0$, the worst-case function for first-order methods
+\citep{nesterov2018lectures}. It is written as the composition \eqref{eq:problem} with $m=1$, $\phi(u)=u$ and $g=0$. The
+model is the tangent plane, which is a minorant, the GN step is $y-\nabla F(y)/H$ and the momentum step is
+$v-\nabla F(y)/(Ma)$. All methods start from $H_0=L/8$ with $\theta=0$ and $\sigma=10$. The accelerated prox-linear method
+uses the same test and never decreases its curvature. After $1000$ linearizations the gaps relative to the initial gap
+are $5.7\cdot10^{-3}$ (GN), $2.9\cdot10^{-5}$ (accelerated prox-linear), $8.1\cdot10^{-6}$ (\algname{AGN}) and
+$2.0\cdot10^{-6}$ (\algname{AGN-R}). The script is \texttt{experiments/run\_hard\_convex.py}.
+
+\subsection{Sampled linearizations at a nondegenerate root}
+\label{app:root-experiment}
+
+\emph{Problem.} $F(x)=A(x-x^{*})+\frac{c}{2}\,\bigl(B(x-x^{*})\bigr)^{\odot2}$ with $n=m=20$, an orthogonal matrix $B$, the
+square taken coordinatewise, $c=0.1$, and a matrix $A$ with singular values equally spaced between $0.3$ and $3$. The
+Jacobian $A+c\operatorname{diag}(B(x-x^{*}))B$ is Lipschitz with $L=c$, and $\norm{x_0-x^{*}}=2$, so the smallest
+singular value of the Jacobian is at least $0.1$ on the ball around $x^{*}$ through $x_0$. A residual sample is
+$F(x)+\xi$ with independent coordinates $\xi_i$ that are standard Gaussian or Student $t_{1.5}$, and a Jacobian sample is
+$J(x)+\Xi$ with independent Gaussian entries of standard deviation $0.05$. Thus $\sigma_F=\sqrt{20}$ in the Gaussian case.
+
+\emph{Methods.} All GN variants take plain steps with the curvature $H=2L$. \emph{Growing residual batch, constant
+Jacobian batch:} $b_F=256\cdot4^{j}$ in iteration $j$ for Gaussian noise and $256\cdot8^{j}$ for Student noise (the factors
+$2^{t/(t-1)}$ for $t=2$ and $t=\frac32$), and $b_J=256$. The Student law has moments of orders strictly below $3/2$.
+The factor $8$ uses the endpoint exponent as an experimental choice. \emph{Equal batches:} the same with $b_J=b_F$. \emph{Fixed
+batches:} $b_F=1024$, $b_J=256$. For Student noise the residual estimate is the median-of-means selection of
+\cref{lem:mom} with $9$ blocks, and for Gaussian noise it is the mean. Stochastic gradient descent minimizes
+$\frac12\norm F^{2}$ with the unbiased gradient $\Jhat^{\T}\Fhat$ from independent batches of $20$ samples and the step
+size $\eta_0/(1+k/k_0)$; we report the best of the nine combinations
+$\eta_0\in\{0.03,0.1,0.2\}$, $k_0\in\{10^{2},10^{3},10^{4}\}$ by the final median ($\eta_0=0.1$ for Gaussian and $0.03$
+for Student noise, $k_0=100$ in both cases). The budgets are $2\cdot10^{7}$ residual samples for Gaussian and
+$2\cdot10^{6}$ for Student noise, and $2\cdot10^{6}$ for stochastic gradient descent. We use $20$ seeds ($5$ for
+stochastic gradient descent).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sampling.pdf}
+\caption{Sampled linearizations at a nondegenerate root ($20$ equations, median of $20$ runs). (a)
+With residual batches that grow by the factor $4$ the GN method follows the reference
+$\sigma_F/\sqrt n$, the error of the mean of $n$ residual samples; with fixed batches it stalls. (b) A constant
+Jacobian batch of $256$ samples gives the same accuracy as a growing one. (c) Under Student noise with infinite variance the reference slope is
+$n^{-1/3}$.}
+\label{fig:sampling}
+\end{figure}
+
+\emph{Results.} \Cref{fig:sampling} shows the runs and \cref{tab:root} lists the final values. With Gaussian noise the
+GN method with growing residual batches reaches $\norm F=1.95\cdot10^{-3}$ with $5.6\cdot10^{6}$ residual samples and only
+$2\cdot10^{3}$ Jacobian samples. Its median residual is between $1.03$ and $1.24$ times $\sigma_F/\sqrt n$ after every
+iteration, where $n$ is the number of residual samples used so far; at the end $\sigma_F/\sqrt n=1.89\cdot10^{-3}$.
+The last batch contains about three quarters of all samples, and the mean of this batch alone has an error of about
+$\sqrt{4/3}\,\sigma_F/\sqrt n$. Tuned stochastic gradient descent reaches $1.2\cdot10^{-2}$ with $2\cdot10^{6}$ samples of
+each kind; the GN method is below this value after $3.5\cdot10^{5}$ residual samples and $1.5\cdot10^{3}$ Jacobian
+samples. Under Student $t_{1.5}$ noise both methods follow the $n^{-1/3}$ reference slope, and the difference in Jacobian
+samples remains. With Student noise the plain mean has a better median than the median of means and a worse maximum over
+the seeds ($0.34$ against $0.23$), as expected from an estimator that is not robust. The script is
+\texttt{experiments/run\_root\_sampling.py}.
+
+\begin{table}[H]
+\caption{Sampled linearizations at a nondegenerate root: $\norm{F(x)}$ at the end of the budget (median and $90\%$
+quantile over the seeds) and the numbers of samples used. Best values in bold.}
+\label{tab:root}
+\centering\small
+\input{tables/tab_root_sampling}
+\end{table}
+
+\subsection{Reproduction}
+
+The experiment code is in \texttt{experiments/}. The command \texttt{bash experiments/run\_all.sh} runs all experiments sequentially
+(about 30 minutes for the benchmark on our laptop, half of them for the sampled linearizations, and less than ten minutes
+for the two additional experiments) and then \texttt{python3 experiments/make\_figures.py},
+which writes the plots of this appendix as PDF and SVG and its results tables from the stored results.
+\Cref{fig:regimes,fig:sampling} and \cref{tab:summary,tab:root} are written by
+\texttt{experiments/make\_main\_figures.py} (\texttt{make figures} runs both scripts), and the two drawings of
+\cref{fig:iteration,fig:kappa} are compiled from \texttt{paper/figures/src}. The inequalities of \cref{lem:nd-step,lem:root-step}
+are checked numerically by \texttt{experiments/check\_new\_lemmas.py}. The deterministic, sketching and sampling scripts
+also accept \texttt{--quick} for a short smoke test that writes separate files. The data files and their checksums are in
+\texttt{experiments/data}.

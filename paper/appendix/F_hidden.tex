@@ -1,0 +1,126 @@
+\section{Hidden Convexity: Proof of Proposition~\ref{prop:hidden}}
+\label{app:hidden}
+
+Throughout this appendix $f$ is hidden convex on $X=\dom g$ in the sense of \citet{fatkhullin2024hidden}:
+$f(x)=\mathcal H(c(x))$ for $x\in X$, the set $U=c(X)$ is convex, $\mathcal H$ is convex on $U$, the map $c:X\to U$ is
+a bijection with $\norm{c(x)-c(y)}\ge\mu_c\norm{x-y}$, and $\mathcal H$ attains its minimum over $U$ at $c(x^{*})$, so
+that $\fstar=f(x^{*})$. Constraints are allowed: they are part of $g$.
+
+\begin{proposition}[GN under hidden convexity]\label{prop:hidden}
+Let \cref{ass:standing} hold and let $f$ be hidden convex. Every accepted GN step $z=T_H(u)$ with
+$H\le2L$ satisfies, for all $t\in[0,1]$,
+\begin{equation}\label{eq:hidden-step}
+ f(z)-\fstar\le(1-t)\bigl(f(u)-\fstar\bigr)+\frac{3Lt^{2}}{2\mu_c^{2}}\norm{c(u)-c(x^{*})}^{2}.
+\end{equation}
+Consequently, for \cref{alg:agn,alg:agnr}:
+\begin{parts}
+\item[(a)] if $\norm{c(u)-c(x^{*})}\le D$ on the level set of $x_0$, then for all $N\ge1$
+\begin{equation*}
+ f(x_N)-\fstar\le\frac{6LD^{2}}{\mu_c^{2}(N+3)};
+\end{equation*}
+\item[(b)] if $\mathcal H(v)-\mathcal H(c(x^{*}))\ge\frac{\mu_{\mathcal H}}{2}\norm{v-c(x^{*})}^{2}$ on
+$c(X)$, then
+\begin{equation*}
+ f(x_N)-\fstar\le\Bigl(1-\min\Bigl\{\frac12,\frac{\mu_{\mathcal H}\mu_c^{2}}{12L}\Bigr\}\Bigr)^{N}\Delta;
+\end{equation*}
+\item[(c)] if $\mathcal H(v)-\mathcal H(c(x^{*}))\ge\gamma_{\mathcal H}\norm{v-c(x^{*})}$ on $c(X)$,
+then \cref{thm:transfer}(c) holds with $\kappa=\sqrt{2/3}\,\gamma_{\mathcal H}\mu_c$.
+\end{parts}
+\end{proposition}
+
+\paragraph{What the structure buys.} The comparison with the black-box results has three parts.
+First, for nonsmooth compositions the GN method needs $O(1/\eps)$ linearizations by (a), while the
+bound for the subgradient method is $\widetilde O(1/\eps^{3})$ even without noise. Under hidden
+strong convexity the GN method converges linearly by (b), where the subgradient bound is
+$\widetilde O(1/\eps)$, and under hidden sharpness it converges quadratically at the end. Second, for stochastic least squares, which is hidden strongly convex with
+$c=F$, the projected stochastic gradient method needs a number of samples of order $\eps^{-2}$ to
+reach $\norm{F}\le\eps$, with a constant that depends on the conditioning, and one Jacobian sample
+per residual sample. \Cref{thm:root} attains the optimal number of residual samples with
+logarithmically many Jacobian batches. Third, the two oracle models differ: an unbiased
+stochastic gradient of $f$ is not available from samples of $F$ when $\phi$ is nonlinear, and
+conversely the GN method needs the factorization $f=\phi\circ F+g$. For merely hidden convex
+problems with a stochastic oracle our analysis does not improve the order $\eps^{-3}$ of
+\citet{fatkhullin2024hidden}, and whether linearizations help there is open
+(\cref{app:future}).
+
+\begin{lemma}[The curve of hidden convexity]\label{lem:curve-hidden}
+For $u\in X$ and $t\in[0,1]$ let $u_t=c^{-1}\bigl((1-t)c(u)+tc(x^{*})\bigr)$. Then $u_t\in X$,
+\[
+ f(u_t)\le(1-t)f(u)+t\fstar\qquad\text{and}\qquad\norm{u_t-u}\le\frac t{\mu_c}\norm{c(u)-c(x^{*})}.
+\]
+\end{lemma}
+
+\begin{proof}
+The point $(1-t)c(u)+tc(x^{*})$ lies in $U$ because $U$ is convex, so $u_t$ is well defined and lies in $X$. Convexity
+of $\mathcal H$ gives $f(u_t)=\mathcal H\bigl((1-t)c(u)+tc(x^{*})\bigr)\le(1-t)\mathcal H(c(u))+t\mathcal H(c(x^{*}))$, and
+$\mu_c\norm{u_t-u}\le\norm{c(u_t)-c(u)}=t\norm{c(x^{*})-c(u)}$. This is Proposition~3 of \citet{fatkhullin2024hidden}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:hidden}]
+We prove the statements for the general rule of \cref{app:facts}, with $\Hbar$ in place of $2L$. Let $z=T_H(u)$ be an
+accepted step with $H\le\Hbar$ from $u\in\Lev$. By the upper-model inequality of \cref{lem:basic}(e) and the model bound
+of \cref{lem:basic}(a), for all $w\in\dom g$,
+\[
+ f(z)\le m_u(w)+\frac{\Hbar}2\norm{w-u}^{2}\le f(w)+\frac{\Hbar+L}{2}\norm{w-u}^{2}.
+\]
+With $w=u_t$ and \cref{lem:curve-hidden},
+\begin{equation}\label{eq:hidden-general}
+ \Delta(z)\le(1-t)\Delta(u)+\frac{(\Hbar+L)t^{2}}{2\mu_c^{2}}\norm{c(u)-c(x^{*})}^{2},\qquad t\in[0,1].
+\end{equation}
+For $\Hbar=2L$ this is \eqref{eq:hidden-step}.
+
+(a) Let $A=(\Hbar+L)D^{2}/\mu_c^{2}$. Minimizing the right-hand side of \eqref{eq:hidden-general} over $t$ gives the
+one-step bound
+\[
+ \Gamma(s)=s-\frac{s^{2}}{2A}\ \text{ for }s\le A,\qquad\Gamma(s)=\frac A2\ \text{ for }s>A,
+\]
+with $t=\min\{1,s/A\}$. It is nondecreasing, so \cref{thm:transfer-general}(a) gives $\Delta_k\le\Gamma(\Delta_{k-1})$ for
+both methods. Hence $\Delta_1\le\frac A2$, and for $k\ge2$ with $\Delta_k>0$,
+\[
+ \frac1{\Delta_k}\ge\frac{1}{\Delta_{k-1}\bigl(1-\frac{\Delta_{k-1}}{2A}\bigr)}\ge\frac1{\Delta_{k-1}}+\frac1{2A},
+\]
+so $\frac1{\Delta_N}\ge\frac2A+\frac{N-1}{2A}=\frac{N+3}{2A}$. For $\Hbar=2L$ this is the claim.
+
+(b) By the growth condition, $\norm{c(u)-c(x^{*})}^{2}\le2\Delta(u)/\mu_{\mathcal H}$, and \eqref{eq:hidden-general}
+gives $\Delta(z)\le(1-t+bt^{2})\Delta(u)$ with $b=\frac{\Hbar+L}{\mu_{\mathcal H}\mu_c^{2}}$. The minimum of $1-t+bt^{2}$ over
+$[0,1]$ is $1-\frac1{4b}$ if $b\ge\frac12$ and $b<\frac12$ otherwise, so it is at most $1-\min\{\frac12,\frac1{4b}\}$. A
+linear one-step bound is nondecreasing, and \cref{thm:transfer-general}(a) applies. For $\Hbar=2L$,
+$\frac1{4b}=\frac{\mu_{\mathcal H}\mu_c^{2}}{12L}$.
+
+(c) By the growth condition, $\norm{c(u)-c(x^{*})}\le\Delta(u)/\gamma_{\mathcal H}$, and \eqref{eq:hidden-general} becomes
+\[
+ \Delta(z)\le(1-t)\Delta(u)+\frac{\Hbar t^{2}}{2\kappa^{2}}\Delta(u)^{2},\qquad
+ \kappa^{2}=\frac{\Hbar}{\Hbar+L}\,\gamma_{\mathcal H}^{2}\mu_c^{2}.
+\]
+This is the inequality \eqref{eq:leb-family}, from which \cref{thm:transfer-general}(c) was derived. For
+$\Hbar=2L$, $\kappa^{2}=\frac23\gamma_{\mathcal H}^{2}\mu_c^{2}$.
+\end{proof}
+
+\paragraph{The case $c=F$.} If $g=0$, $f=\phi\circ F$, and $F$ itself is the hidden map, the proposition can be
+sharpened. The inequality $\norm{F(x)-F(y)}\ge\mu_c\norm{x-y}$ implies $\norm{J(u)h}\ge\mu_c\norm h$ for all $h$, so for a
+square system the point $w=u+J(u)^{-1}\bigl(c(x^{*})-F(u)\bigr)$ satisfies $m_u(w)=\phi(c(x^{*}))=\fstar$ and
+$\norm{w-u}\le\norm{F(u)-c(x^{*})}/\mu_c$. The argument of \cref{thm:transfer-general}(c) then gives
+\eqref{eq:hidden-general} with $\Hbar$ in place of $\Hbar+L$. For a sharp loss this is the nondegenerate case of
+\cref{lem:leb-examples}, which also covers maps $F:\R^{n}\to\R^{m}$ with $m<n$ that are not invertible.
+
+\paragraph{Comparison with the black-box rates.} \citet{fatkhullin2024hidden} assume that $f$ is $\ell$-weakly convex
+with (stochastic) subgradients bounded by $G_F$, or $L_f$-smooth with gradient noise of variance $\sigma^{2}$, and
+that the diameter $D_U$ of $U$ is finite. For a composition \eqref{eq:problem} with a $1$-Lipschitz loss, $\ell$ is our
+$L$. Their bounds for the projected subgradient and gradient methods are, up to logarithmic factors,
+\begin{align*}
+ &\frac{\ell D_U^{2}}{\mu_c^{2}\eps}+\frac{\ell D_U^{4}G_F^{2}}{\mu_c^{4}\eps^{3}}&&\text{(nonsmooth, hidden convex)},&
+ &\frac{\ell}{\mu_c^{2}\mu_{\mathcal H}}+\frac{\ell G_F^{2}}{\mu_c^{4}\mu_{\mathcal H}^{2}\eps}&&\text{(nonsmooth, hidden strongly convex)},\\
+ &\frac{L_fD_U^{2}}{\mu_c^{2}\eps}+\frac{L_fD_U^{4}\sigma^{2}}{\mu_c^{4}\eps^{3}}&&\text{(smooth, hidden convex)},&
+ &\frac{L_f}{\mu_c^{2}\mu_{\mathcal H}}+\frac{L_f\sigma^{2}}{\mu_c^{4}\mu_{\mathcal H}^{2}\eps}&&\text{(smooth, hidden strongly convex)}
+\end{align*}
+iterations (their Theorems~2, 3, 5 and~6, stated for the gap of a Moreau envelope of the objective). In the
+nonsmooth cases the second term is present without noise, because $G_F$ bounds the subgradients themselves. Part (a)
+of \cref{prop:hidden} gives $6LD^{2}/(\mu_c^{2}\eps)$ linearizations for the same class of compositions with exact
+linearizations, which matches their first term and removes the second. Part (b) gives a linear rate, that is, of the order of
+$\frac{L}{\mu_c^{2}\mu_{\mathcal H}}\log\frac1\eps$ linearizations, which again corresponds to their first term, and
+part (c) gives quadratic convergence at the end. The price is the oracle: the GN method needs the factorization of $f$ and the Jacobian of $F$.
+For stochastic least squares with a bijective inverse-Lipschitz residual map of convex image containing zero, $f=\frac12\norm{F}^{2}$ is hidden strongly convex with $c=F$ and
+$\mathcal H=\frac12\norm\cdot^{2}$, and their Theorem~6 with Corollary~3 gives a number of stochastic gradients of
+order $\eps^{-2}$ for $\norm{F(x)}\le\eps$, each of which uses one residual and one Jacobian sample. \Cref{thm:root}
+has the same order in the residual samples, with a leading term that does not depend on the conditioning and is
+optimal, and a number of Jacobian batches of order $\log(1/\eps)$.

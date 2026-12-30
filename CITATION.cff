@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use the code, data, or proofs in this repository, please cite the preprint."
+type: software
+title: "Accelerated Gauss-Newton Methods"
+authors:
+  - family-names: Yudin
+    given-names: Nikita
+  - family-names: Gasnikov
+    given-names: Alexander
+abstract: "Lean 4 proofs of complexity bounds for accelerated Gauss-Newton methods with exact, inexact, sketched, and stochastic linearizations, with the code, data, and recorded results of reproducible Python experiments."
+repository-code: "https://github.com/neyudin/Accelerated-Gauss-Newton-Methods"
+license: MIT
+preferred-citation:
+  type: generic
+  title: "Accelerated Gauss-Newton Methods: Uniform Optimality with Inexact, Sketched and Stochastic Linearizations"
+  authors:
+    - family-names: Yudin
+      given-names: Nikita
+    - family-names: Gasnikov
+      given-names: Alexander
+  year: 2026
+  database: arXiv
+  number: "2612.45365"
+  doi: 10.48550/arXiv.2612.45365
+  url: "https://arxiv.org/abs/2612.45365"

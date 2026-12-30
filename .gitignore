@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.DS_Store
+.lake/
+__pycache__/
+.venv/
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+# Keep the logs of the recorded experiment runs; ignore smoke-test outputs.
+!experiments/results/*.log
+experiments/results/*_quick.*
+

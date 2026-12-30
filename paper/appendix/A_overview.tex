@@ -1,0 +1,247 @@
+\section{Overview of the Appendix}
+\label{app:overview}
+
+\Cref{tab:roadmap} lists the appendices. \Cref{app:related} reviews the literature in more detail than
+\cref{sec:intro} and states what is new, \cref{tab:det-full,tab:det-hidden} extend \cref{tab:det} to all problem
+classes of the paper, and \cref{tab:notation} collects the notation.
+
+\begin{table}[H]
+\caption{Roadmap of the appendix.}
+\label{tab:roadmap}
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.55\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Appendix & Content & Related results\\
+\midrule
+\ref{app:facts} & general form of the methods, model and step, backtracking, error bounds and PL inequalities & \cref{sec:setting}\\
+\ref{app:proofs} & transfer, accelerated rate, quarter restarts, uniform optimality, three squares &
+\cref{thm:transfer,thm:accel,thm:restart,cor:uniform}\\
+\ref{app:inexact} & inexact linearizations: adaptive methods, fixed curvature, nondegenerate systems, relative errors &
+\cref{thm:inexact}\\
+\ref{app:stochastic} & sampling without replacement, median of means, batch rule, roots of nondegenerate systems, control variates &
+\cref{thm:root}\\
+\ref{app:hidden} & hidden convexity & \cref{prop:hidden}\\
+\ref{app:sketch} & sketch-and-solve, Gaussian embeddings, sketch-and-precondition & \cref{sec:inexact}\\
+\ref{app:lower} & accuracy and sample barriers, exact minimax accuracy with mixed errors, finite populations &
+\cref{prop:necessary,thm:root}\\
+\ref{app:implementation} & subproblem solvers, differences between code and algorithms, baselines &
+\cref{sec:experiments}\\
+\ref{app:experiments} & setups, results for every instance, additional figures, reproduction & \cref{sec:experiments}\\
+\ref{app:lean} & formal verification: scope, build and audit & \\
+\ref{app:resources} & data, software, hardware & \\
+\ref{app:future} & open problems & \cref{sec:conclusion}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Related work and what is new}
+\label{app:related}
+
+\paragraph{Gauss--Newton and Levenberg--Marquardt methods.} Damped GN steps go back to \citet{levenberg1944method} and
+\citet{marquardt1963algorithm}, and MINPACK's implementation \citep{more1978levenberg} is still the reference code.
+Global complexity bounds of order $\eps^{-2}$ for the gradient of $\frac12\norm F^{2}$ or for a stationarity measure of
+the composite problem were proved by \citet{ueda2010global}, \citet{cartis2011evaluation},
+\citet{bergou2020convergence} and \citet{marumo2023majorization}. \citet{nesterov2007modified} minimized $\norm F$
+instead of its square and obtained a global linear phase and local quadratic convergence for nondegenerate systems,
+and \citet{bellavia2010convergence} analyzed a regularized Euclidean residual method. Local quadratic convergence
+without nonsingularity, under a local error bound, is due to \citet{yamashita2001rate} and \citet{fan2005quadratic};
+\citet{fischer2024levenberg} survey the theory. The method of three squares
+\citep{nesterov2020flexible,yudin2021flexible} replaces $\norm F$ by a quadratic upper model with an explicit damping.
+\citet{yudin2026optimal} proved lower bounds for all methods of GN type and showed that the plain method is optimal up
+to constant factors for stationarity, on nondegenerate systems and under the PL inequality
+\citep{polyak1963gradient,lojasiewicz1963propriete,karimi2016linear}; they also gave an accelerated method for
+minorizing models with a known $L$. \emph{This paper} shows that a single accelerated method with adaptive curvature
+keeps all these bounds (\cref{thm:transfer}, \cref{cor:uniform}).
+
+\paragraph{Prox-linear methods.} For \eqref{eq:problem}, GN steps are prox-linear steps. \citet{burke1995gauss}
+proved local quadratic convergence under weak sharp minima, \citet{lewis2016proximal} analyzed a proximal variant, and
+\citet{drusvyatskiy2018error} related error bounds, quadratic growth and linear convergence.
+\citet{drusvyatskiy2019efficiency} gave the complexity of the prox-linear method for the gradient mapping and an
+accelerated prox-linear method. With $B$ the diameter of $\dom g$, its bound for the squared gradient mapping is
+$(LB)^{2}\cdot O(k^{-3}+c_2k^{-2}+c_1k^{-1})$ with constants $0\le c_1\le c_2\le1$ that measure the nonconvexity, and in the
+minorizing case it has the rate $2\tilde\mu R^{2}/(k+1)^{2}$ with a curvature $\tilde\mu>L$. Its backtracking can only
+increase the curvature, and no nondegenerate, PL or local quadratic bound is known for it. \emph{This paper} adds a
+comparison (or a restart) to their extrapolation, a curvature that can decrease, and a potential normalized by the
+largest accepted curvature.
+
+\paragraph{Safeguarded acceleration.} Monotone variants of accelerated proximal gradient methods compare the
+extrapolated step with a plain step: MFISTA \citep{beck2009fast}, and the monotone accelerated proximal gradient method
+of \citet{li2015accelerated} for nonconvex problems, which computes both steps in every iteration. Restarting the
+momentum when the objective increases is the heuristic of \citet{odonoghue2015adaptive}. Our comparison is of this
+family. What is specific to the GN setting is the conclusion: because the plain GN step has one-step bounds that are
+monotone functions of the objective gap, among them a quadratically convergent one, the safeguard transfers the whole
+GN theory and not only monotonicity (\cref{thm:transfer}); and the second step is computed only when the comparison
+fails, or not at all in \cref{alg:agnr}.
+
+\paragraph{Acceleration with inexact information.} Accelerated methods with inexact first-order information
+\citep{devolder2014first} accumulate an oracle error $\delta$ as $O(N\delta)$, unlike the primal gradient method. Models
+with errors were treated by \citet{nesterov2013gradient}, \citet{gasnikov2019fast}, \citet{stonyakin2021inexact} and
+\citet{yudin2024regularization}, and the accelerated GN method of \citet{yudin2026optimal} accumulates $2N\delta$. The
+gradient method keeps its linear rate under relative gradient errors of size less than one
+\citep{polyak1987introduction}, and accelerated methods tolerate relative errors of order $\sqrt{\mu/L}$
+\citep{vasin2021accelerated,kornilov2025intermediate}. Relative scale in the sense of
+\citet{nesterov2009unconstrained} measures accuracy relative to the optimal value. \emph{This paper} separates the error
+of the residual from that of the Jacobian (\cref{thm:inexact,thm:inexact-adaptive}): residual errors accumulate with
+the factor $\frac{K+3}3$, the first-order effect of Jacobian errors does not accumulate, and near a nondegenerate root
+a fixed Jacobian error below half the surjectivity bound preserves local contraction (\cref{lem:nd-step}). For relative
+errors it shows that no floor appears at a root (\cref{cor:relative}), and it computes the exact minimax accuracy for
+mixed errors in one dimension (\cref{thm:interval}).
+
+\paragraph{Lower bounds.} Information-based complexity goes back to \citet{nemirovski1983problem}. Lower bounds for
+stationary points are due to \citet{carmon2020lower} and for PL functions to \citet{yue2023lower}. The lower bounds of
+\citet{yudin2026optimal} for methods of GN type apply to all our oracles (\cref{app:lower}). The accuracy barriers of
+\cref{prop:necessary} and the sample barrier of \cref{thm:root} are new in this form; the latter uses the two-point
+construction known for heavy-tailed mean estimation \citep{bubeck2013bandits,lugosi2019mean}. The finite-population
+bound extends the minimax property of the sample mean \citep{bickel1981minimax} to adaptive designs
+(\cref{prop:finite-minimax}).
+
+\paragraph{Stochastic Gauss--Newton methods and stochastic approximation.} Stochastic model-based methods for weakly
+convex and composite problems were analyzed by \citet{duchi2018stochastic} and \citet{davis2019stochastic}; the latter
+proved the sample complexity $O(\eps^{-4})$ known for the stochastic gradient method \citep{ghadimi2013stochastic}.
+For compositions $\phi(\E F(x,\zeta))$, \citet{wang2017stochastic} proposed stochastic compositional gradient methods,
+\citet{trandinh2020stochastic} analyzed stochastic GN methods with mini-batches and with recursive estimators and
+counted residual and Jacobian samples separately, and \citet{zhang2022stochastic} obtained, with variance reduction, the
+sample complexities $O(\eps^{-5/2})$ for residuals and $O(\eps^{-3/2})$ for Jacobians in their accuracy measure. Loopless variance reduction is due to \citet{kovalev2020dont} and
+\citet{li2021page}. Growing batches were proposed by \citet{byrd2012sample} and \citet{friedlander2012hybrid}, and
+\citet{davis2024stochastic} showed that geometrically decaying step sizes give local linear convergence of stochastic
+subgradient and model-based methods on sharp weakly convex problems in which the expectation is taken outside the loss. For roots of equations,
+stochastic approximation \citep{robbins1951stochastic} with averaging \citep{polyak1992acceleration} and its
+Newton-type variant \citep{ruppert1985newton} attain the optimal asymptotic covariance. Heavy-tailed mean estimation
+by medians of means goes back to \citet{nemirovski1983problem}; see \citet{minsker2015geometric},
+\citet{hsu2016loss} and the survey of \citet{lugosi2019mean}. \emph{This paper} has two results. For stationary points,
+the batch rule of \cref{prop:batch} is of the mini-batch type of \citet{trandinh2020stochastic}; it adds heavy tails,
+high probability and sampling without replacement, and it does not improve the orders for finite variance. For roots
+of nondegenerate systems, \cref{thm:root} gives a nonasymptotic bound with high probability under heavy tails whose
+leading residual sample count matches a lower bound. The number of Jacobian batches is logarithmic in $1/\eps$; their block size is fixed and the number of blocks depends on the confidence level.
+
+\paragraph{Hidden convexity.} \citet{fatkhullin2024hidden} study problems that are convex after an invertible change
+of variables that need not be known, and prove sample complexities for projected stochastic (sub)gradient methods.
+\Cref{prop:hidden} shows that the same structure gives the GN method the rates $O(1/\eps)$, linear and quadratic for
+compositions with hidden convexity, hidden strong convexity and hidden sharpness, and \cref{app:hidden} compares the
+two sets of results.
+
+\paragraph{Sketching.} Sketch-and-solve for least squares goes back to \citet{sarlos2006improved}, with fast
+transforms \citep{tropp2011improved} and sparse embeddings \citep{clarkson2017low}; sketch-and-precondition to
+\citet{rokhlin2008fast}, \citet{avron2010blendenpik} and \citet{meng2014lsrn}. See also \citet{woodruff2014sketching}
+and \citet{martinsson2020randomized}. The Newton sketch \citep{pilanci2017newton} sketches second-order information in
+smooth problems. \emph{This paper} shows that sketched GN steps inherit the one-step bounds of the exact step up to the
+factor $\frac{1+\eta}{1-\eta}$, with no floor at a root and a floor of order $\eta\fstar$ otherwise (\cref{prop:sketch}).
+
+\paragraph{Restarts.} Restarting accelerated methods on sharp or uniformly convex problems goes back to
+\citet{nemirovskii1985optimal}. Adaptive and parameter-free schemes are due to \citet{odonoghue2015adaptive},
+\citet{roulet2020sharpness} and \citet{renegar2022simple}. With a known $\fstar$, \citet{yudin2026optimal} restart
+GN-type acceleration when the gap halves, with the constant $4+2\sqrt2$. \emph{This paper} restarts when the gap drops by
+the factor four, which gives $4\sqrt2$, the best constant of this argument (\cref{thm:restart}).
+
+\subsection{All deterministic bounds}
+
+\Cref{tab:det-full} states the bounds of \cref{tab:det} with all constants and adds the PL classes, and
+\cref{tab:det-hidden} covers hidden convexity. In each block, prior results come first and ours follow.
+
+\begin{table}[H]
+\caption{Iterations that guarantee the goal with exact linearizations, for the problem classes of \cref{tab:det} and
+under the PL inequality. The goal is $\norm{G(x)}\le\eps$ in the first block and $f(x)-\fstar\le\eps$ in the others.
+Prior bounds are for a known $L$. Our bounds hold for \cref{alg:agn,alg:agnr} with the curvature bound $\Hbar$ of
+\eqref{eq:Hbar} ($\Hbar=L$ if $L$ is known, $\Hbar=2L$ with backtracking), except where a method is named. PL rows:
+$\phi=\norm\cdot$, $g=0$ and $\norm{J^{\T}F}^{2}\ge\mu(f^{2}-(\fstar)^{2})$.}
+\label{tab:det-full}
+\centering\small
+\newcommand{\rowstrut}{\rule[-9.5pt]{0pt}{24.5pt}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}l>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Class & Source & Iterations & Convergence\\
+\midrule
+Any problem & plain GN (prior) & \rowstrut$\dfrac{2L\Delta}{\eps^{2}}$ & sublinear\\
+ & \textbf{This paper} & \rowstrut$\dfrac{2\Hbar\Delta}{\eps^{2}}$ & \\
+ & lower bound & \rowstrut$\dfrac{L\Delta}{816\,\eps^{2}}$ & \\
+\midrule
+Error bound $\kappa$ & plain GN (prior) & \rowstrut$\dfrac{2L\Delta}{\kappa^{2}}+\log_2\log_2\dfrac{\kappa^{2}}{L\eps}+2$ & linear, then quadratic\\
+ & \textbf{This paper} & \rowstrut$\dfrac{2\Hbar\Delta}{\kappa^{2}}+\log_2\log_2\dfrac{2\kappa^{2}}{\Hbar\eps}+1$ & \\
+ & lower bound & \rowstrut$\dfrac{L\Delta}{51\,\mu}$ \ (nondegenerate systems, $\kappa^{2}=\mu$) & \\
+\midrule
+PL, $\fstar=0$ & plain GN (prior) & \rowstrut$\dfrac{4L\Delta}{\mu}+\log_2\log_2\dfrac{\mu}{L\eps}+1$ & linear, then quadratic\\
+ & \textbf{This paper} & \rowstrut$\dfrac{4\Hbar\Delta}{\mu}+\log_2\log_2\dfrac{\mu}{\Hbar\eps}+1$ & \\
+ & lower bound & \rowstrut$\dfrac{L\Delta}{51\,\mu}$ & \\
+\midrule
+PL, $\fstar>0$ & plain GN (prior) & \rowstrut$\dfrac{36L\Delta}{\mu}+\Bigl(18+\dfrac{32L\fstar}{\mu}\Bigr)\ln\dfrac{\max\{\fstar,\mu/L\}}{\eps}$ & linear\\
+ & \textbf{This paper} & \rowstrut$\dfrac{36\Hbar\Delta}{\mu}+\Bigl(18+\dfrac{32\Hbar\fstar}{\mu}\Bigr)\ln\dfrac{\max\{\fstar,\mu/\Hbar\}}{\eps}$ & \\
+ & lower bound & \rowstrut$\Omega\Bigl(\dfrac{L\fstar}{\mu}\ln\dfrac{\Delta}{\eps}\Bigr)$ & \\
+\midrule
+Minorizing model & plain GN (prior) & \rowstrut$\dfrac{LR^{2}}{2\eps}$ & sublinear\\
+ & accelerated (prior) & \rowstrut$\sqrt{\dfrac{2LR^{2}}{\eps}}$ & \\
+ & \textbf{This paper} & \rowstrut$\sqrt{\dfrac{2\Hbar R^{2}}{\eps}}$ \ (\cref{alg:agn}) & \\
+ & lower bound & \rowstrut$\sqrt{\dfrac{3LR^{2}}{32\,\eps}}-1$ & \\
+\midrule
+Minorizing and sharp, $\fstar$ known & restarts (prior) & \rowstrut$(4+2\sqrt2)\sqrt{\dfrac{L\Delta}{\kappa^{2}}}+\log_2\log_2\dfrac{\kappa^{2}}{L\eps}+1$ & linear, then quadratic\\
+ & \textbf{This paper} & \rowstrut$4\sqrt2\,\sqrt{\dfrac{\Hbar\Delta}{\kappa^{2}}}+\log_2\log_2\dfrac{2\kappa^{2}}{\Hbar\eps}$ \ (quarter restarts) & \\
+ & lower bound & \rowstrut$\sqrt{\dfrac{L\Delta}{6\,\kappa^{2}}}$ \ (for $\eps=\Delta/7$) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Hidden convexity (\cref{sec:hidden}): iterations that guarantee $f(x)-\fstar\le\eps$ with exact first-order
+information. The prior bounds are those of the projected subgradient method for nonsmooth weakly convex objectives; ours
+are for \cref{alg:agn,alg:agnr} on compositions \eqref{eq:problem}. $D$ bounds $\norm{c(x)-c(x^{*})}$, and $G_F$ bounds
+the subgradients.}
+\label{tab:det-hidden}
+\centering\small
+\newcommand{\rowstrut}{\rule[-9.5pt]{0pt}{24.5pt}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}l>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Class & Source & Iterations & Convergence\\
+\midrule
+Hidden convex & subgradient method (prior) & \rowstrut$\widetilde O\Bigl(\dfrac{LD^{2}}{\mu_c^{2}\eps}+\dfrac{LD^{4}G_F^{2}}{\mu_c^{4}\eps^{3}}\Bigr)$ & sublinear\\
+ & \textbf{This paper} & \rowstrut$\dfrac{2(\Hbar+L)D^{2}}{\mu_c^{2}\,\eps}$ & sublinear\\
+\midrule
+Hidden strongly convex & subgradient method (prior) & \rowstrut$\widetilde O\Bigl(\dfrac{L}{\mu_c^{2}\mu_{\mathcal H}}+\dfrac{LG_F^{2}}{\mu_c^{4}\mu_{\mathcal H}^{2}\,\eps}\Bigr)$ & sublinear\\
+ & \textbf{This paper} & \rowstrut$\max\Bigl\{2,\dfrac{4(\Hbar+L)}{\mu_{\mathcal H}\mu_c^{2}}\Bigr\}\ln\dfrac{\Delta}{\eps}$ & linear\\
+\midrule
+Hidden sharp & \textbf{This paper} & \rowstrut$\dfrac{2(\Hbar+L)\Delta}{\gamma_{\mathcal H}^{2}\mu_c^{2}}+\log_2\log_2\dfrac{2\gamma_{\mathcal H}^{2}\mu_c^{2}}{(\Hbar+L)\eps}+1$ & linear, then quadratic\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sources and hard instances.} The plain GN bounds and the lower bounds are those of
+\citet{yudin2026optimal}, stated there for $\phi=\norm\cdot$ and a known $L$; the bound for nondegenerate systems goes
+back to \citet{nesterov2007modified}. The lower bounds hold for every method of GN type: on $\phi=\norm\cdot$, $g=0$ for
+the first four classes (the PL class with $\fstar>0$ by reduction to \citealp{yue2023lower}), and on $m=1$ with
+$\phi(u)=u$ \citep[Theorem~2.1.7]{nesterov2018lectures} or $\phi(u)=\max\{u,0\}$ for the minorizing classes. The bounds
+for the subgradient method in \cref{tab:det-hidden} are Theorems~2 and~3 of \citet{fatkhullin2024hidden}, for a gap of
+the Moreau envelope and in our notation ($D$ is the diameter of $c(X)$ there); no lower bounds are known to us for
+these classes. Our bounds follow from
+\cref{thm:transfer-general,thm:accel-general,thm:restart-general} and \cref{prop:hidden}, and \cref{cor:uniform}
+compares them with the lower bounds.
+
+\subsection{Notation}
+
+\begin{table}[H]
+\caption{Notation.}
+\label{tab:notation}
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.55\textwidth}l@{}}
+\toprule
+Symbol & Meaning & Defined in\\
+\midrule
+$f=\phi\circ F+g$, $J$ & objective, residual map and its Jacobian & \eqref{eq:problem}\\
+$\fstar$, $\Xstar$, $\Lev$ & infimum, set of minimizers, level set of $x_0$ & \cref{sec:setting}, \cref{app:facts}\\
+$\Delta$, $R$ & initial gap $f(x_0)-\fstar$, distance from $x_0$ to $\Xstar$ & \cref{sec:setting}\\
+$\Delta(u)$, $\Delta_k$ & gaps $f(u)-\fstar$ and $f(x_k)-\fstar$ (appendix) & \cref{app:facts}\\
+$m_y$, $T_H$, $G_H$ & model, GN step, gradient mapping & \eqref{eq:model}, \eqref{eq:step}\\
+$\Dec_H$ & model decrease (appendix) & \cref{app:facts}\\
+$L$ & Lipschitz constant of $J$ & \cref{ass:standing}\\
+$\kappa$; $\mu$, $\gamma$ & error-bound constant; nondegeneracy and sharpness constants, $\kappa=\gamma\sqrt\mu$ & \cref{def:leb}\\
+$H_k$, $M_k$, $\Hbar$ & accepted curvature, largest accepted curvature, their bound (appendix) & \cref{alg:agn}, \eqref{eq:Hbar}\\
+$\theta$, $\sigma$ & parameters of the general test and backtracking (appendix) & \cref{app:facts}\\
+$r$, $\rho$ & pair constant and weak convexity constant (appendix) & \eqref{eq:pair}\\
+$a_k$, $y_k$, $v_k$, $V_{M,a}$ & weight $\frac2{k+1}$, extrapolated point, auxiliary point, momentum step & \cref{sec:method}\\
+$B$ & bound on the distances $\norm{v_k-x^{*}}$, or diameter of $\dom g$ & \cref{thm:inexact}\\
+$\eF$, $\eJ$ & errors of the residual and of the Jacobian & \eqref{eq:errors}\\
+$\ef$, $\xi^{x}$, $\xi^{v}$, $\beta$ & errors of values and of the subproblem solutions, test allowance (appendix) & \cref{def:inexact}\\
+$\sigma_F$, $\sigma_J$, $t$ & noise levels and the order of the finite moment & \eqref{eq:moments}\\
+$b_F$, $b_J$, $\delta$ & batch sizes, failure probability & \cref{sec:stochastic}\\
+$c$, $\mathcal H$, $\mu_c$, $D$ & hidden map, hidden convex function, modulus, radius in the hidden variables & \cref{sec:hidden}\\
+$\eta$ & relative error level; distortion of a sketch & \cref{cor:relative}, \cref{prop:sketch}\\
+\bottomrule
+\end{tabular}
+\end{table}

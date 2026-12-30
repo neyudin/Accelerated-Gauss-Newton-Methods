@@ -1,0 +1,114 @@
+\section{The Gauss--Newton Step and Two Problem Classes}
+\label{sec:setting}
+
+Norms are Euclidean for vectors and spectral for matrices. We write $\fstar=\inf f$,
+$\Xstar=\argmin f$, $\Delta=f(x_0)-\fstar$ and $R=\dist(x_0,\Xstar)$, and we call
+$\{x\in\dom g:\ f(x)\le f(x_0)\}$ the \emph{level set} of $x_0$ (all notation: \cref{tab:notation}).
+
+\begin{assumption}[Composite objective]\label{ass:standing}
+The loss $\phi:\R^m\to\R$ is convex and $1$-Lipschitz: $|\phi(p)-\phi(q)|\le\norm{p-q}$ for all
+$p,q\in\R^m$. The function $g:\R^n\to\R\cup\{+\infty\}$ is proper, closed and convex, and
+$\fstar>-\infty$. There exist $L>0$ and an open convex set $U\supset\dom g$ on which $F$ is
+differentiable with an $L$-Lipschitz Jacobian $J=DF$: $\norm{J(x)-J(y)}\le L\norm{x-y}$ for all
+$x,y\in U$.
+\end{assumption}
+
+For an $\ell$-Lipschitz loss, $L$ is replaced by $\ell L$ below, and the errors of
+\cref{sec:inexact} are multiplied by $\ell$.
+
+\begin{definition}[Linearization and Gauss--Newton step]\label{def:linearization}
+For $y\in\dom g$, the \emph{linearization} is the pair $(F(y),J(y))$. Its \emph{model} and
+\emph{step}, for $H>0$, are
+\begin{align}
+ m_y(z)&=\phi\bigl(F(y)+J(y)(z-y)\bigr)+g(z),\label{eq:model}\\
+ T_H(y)&=\argmin_{z\in\dom g}\Bigl\{m_y(z)+\tfrac H2\norm{z-y}^{2}\Bigr\}.\label{eq:step}
+\end{align}
+\end{definition}
+
+The model is convex, coincides with $f$ at $y$, and is accurate to second order,
+\begin{equation}\label{eq:model-accuracy}
+ \bigl|f(z)-m_y(z)\bigr|\le\frac L2\norm{z-y}^{2}\qquad\text{for all }z\in\dom g,
+\end{equation}
+so for $H\ge L$ the step minimizes an upper bound on $f$.
+
+\begin{definition}[Stationarity and gradient mapping]\label{def:stationarity}
+A point $y\in\dom g$ is \emph{stationary} if it minimizes its own model: $m_y(y)\le m_y(z)$ for all
+$z\in\dom g$. For each $H>0$ the \emph{gradient mapping} is
+\[
+ G_H(y)=H\bigl(y-T_H(y)\bigr),
+\]
+and $y$ is \emph{$\eps$-stationary at curvature $H$} if $\norm{G_H(y)}\le\eps$.
+\end{definition}
+
+A point is stationary exactly when $G_H(y)=0$ for some, and then for every, $H>0$.
+
+\paragraph{Unknown $L$: accepted steps.} All our methods accept a step $z=T_H(y)$ only if it passes
+the test
+\begin{equation*}
+ f(z)\le m_y(z)+\frac H2\norm{z-y}^{2}.\tag{T}\label{eq:test}
+\end{equation*}
+By \eqref{eq:model-accuracy} the test holds whenever $H\ge L$. Backtracking starts from half of the
+last accepted curvature and doubles it until \eqref{eq:test} holds, so the curvature can grow and
+shrink, and every accepted value is at most $\max\{H_0,2L\}$. In the main text we assume
+$H_0\le2L$, so that \emph{all accepted curvatures are at most $2L$} (general statements:
+\cref{app:facts}).
+
+\paragraph{Two problem classes.} The two regimes of the introduction correspond to two properties
+of the linearized model.
+
+\begin{definition}[Convex-like problem]\label{def:minorizing}
+The model is \emph{minorizing}, and the problem \emph{convex-like}, if
+\begin{equation}\label{eq:minorizing}
+ \forall y,z\in\dom g,\qquad m_y(z)\le f(z).
+\end{equation}
+\end{definition}
+
+In words: every linearization gives a global lower model of the objective, as a tangent plane does
+for a convex function. Then $f$ is convex (\cref{lem:pair}). Examples are affine maps $F$, and
+coordinatewise nondecreasing losses $\phi$ of maps with convex components $F_i$: minimax problems
+$\max_iF_i(x)$, convex inequalities, and regularized empirical risks written as
+$\max\{F(x),0\}+g(x)$ with a positive convex $F$.
+
+\begin{definition}[Error bound]\label{def:leb}
+The problem satisfies the \emph{error bound with constant $\kappa>0$} if for every $u\in\dom g$
+with $f(u)\le f(x_0)$ there is a point $w\in\dom g$ such that
+\begin{equation}\label{eq:leb}
+ m_u(w)\le\fstar\qquad\text{and}\qquad\norm{w-u}\le\frac{f(u)-\fstar}{\kappa}.
+\end{equation}
+\end{definition}
+
+In words: the linearization at $u$ predicts a point of optimal value at a distance proportional to
+the current gap. Two classes satisfy the definition (\cref{lem:leb-examples}).
+
+\emph{Nondegenerate systems.} Let $g=0$ and $\phi=\norm\cdot$, so that the problem is the system
+$F(x)=0$. We call it nondegenerate with constant $\kappa$ if $J(u)J(u)^{\T}\succeq\kappa^{2}I$ on the
+level set of $x_0$, that is, if all singular values of the Jacobian are at least $\kappa$ there.
+Then $\fstar=0$, and $w$ is the Newton point $u-J(u)^{+}F(u)$, the root of the linearization
+(\cref{fig:kappa}).
+
+\emph{Sharp convex-like problems.} If the model is minorizing and
+$f(x)-\fstar\ge\kappa\dist(x,\Xstar)$ on the level set of $x_0$, then $w$ is the minimizer nearest
+to $u$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.84\columnwidth]{figures/fig_kappa.pdf}
+\caption{What $\kappa$ measures, for one equation $F(x)=0$. The linearization at $u$ vanishes at the
+Newton point $w$, at the distance $f(u)$ divided by the slope.}
+\label{fig:kappa}
+\end{figure}
+
+\paragraph{Why $\kappa$ gives two phases.} The model is convex, so on the segment from $u$ to $w$ it
+interpolates between $f(u)$ and a value of at most $\fstar$, while the quadratic term of the step
+charges the squared length of the move. An accepted step $z$ with curvature $H$ therefore satisfies
+\begin{equation}\label{eq:leb-step}
+\begin{split}
+ f(z)-\fstar\le\min_{0\le t\le1}\Bigl\{&(1-t)\bigl(f(u)-\fstar\bigr)\\
+ &+\frac{Ht^{2}}{2\kappa^{2}}\bigl(f(u)-\fstar\bigr)^{2}\Bigr\}.
+\end{split}
+\end{equation}
+Far from the solution, where $H(f(u)-\fstar)>\kappa^{2}$, the best move is short ($t<1$) and the
+gap decreases by at least the fixed amount $\frac{\kappa^{2}}{2H}$; this phase lasts at most
+$\frac{2H\Delta}{\kappa^{2}}$ steps. Close to the solution the full move $t=1$ is best, and the gap
+is squared up to the factor $\frac{H}{2\kappa^{2}}$. The ratio $L\Delta/\kappa^{2}$ thus plays the role
+of a condition number, and it is this number that appears in \cref{tab:det}.

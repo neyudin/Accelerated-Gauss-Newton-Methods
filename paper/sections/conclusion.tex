@@ -1,0 +1,15 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+One comparison of two objective values per iteration makes an accelerated Gauss--Newton method
+inherit the guarantees of the plain one and puts it within a constant factor of the lower bounds in
+both regimes at once (\cref{tab:det}). Residuals and Jacobians need very different
+accuracies, which near a nondegenerate root yields an optimal number of residual samples.
+
+\paragraph{Limitations.} The accelerated rate needs a minorizing model; for general nonconvex
+problems the bound has a term that does not vanish. \Cref{alg:agn} may use two linearizations per
+iteration, and the cheaper \cref{alg:agnr} has no accelerated guarantee. The restarts of
+\cref{thm:restart} need $\fstar$, and the schedule of \cref{thm:root} needs $L$, $\kappa$, the
+initial residual and the noise levels. For stationary points the optimal total number of samples is
+open. Levenberg--Marquardt is faster on small Euclidean problems in our experiments.
+\Cref{app:future} discusses extensions.

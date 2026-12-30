@@ -1,0 +1,32 @@
+NIST Misra1a (start 1)                       GN:30 TS:19 APL-12:- LM:12 AGN:58 AGN-R:27 ATS-R:18
+NIST Misra1a (start 2)                       GN:7 TS:6 APL-12:218 LM:4 AGN:12 AGN-R:6 ATS-R:7
+NIST MGH09 (start 1)                         GN:77 TS:74 APL-12:- LM:321 AGN:152 AGN-R:66 ATS-R:67
+NIST MGH09 (start 2)                         GN:7 TS:6 APL-12:76 LM:17 AGN:12 AGN-R:7 ATS-R:6
+NIST Thurber (start 1)                       GN:16 TS:17 APL-12:- LM:13 AGN:30 AGN-R:16 ATS-R:17
+NIST Thurber (start 2)                       GN:24 TS:11 APL-12:- LM:10 AGN:61 AGN-R:24 ATS-R:11
+NIST Eckerle4 (start 1)                      GN:17 TS:16 APL-12:- LM:14 AGN:30 AGN-R:17 ATS-R:17
+NIST Eckerle4 (start 2)                      GN:6 TS:6 APL-12:36 LM:6 AGN:10 AGN-R:6 ATS-R:6
+NIST Rat43 (start 1)                         GN:16 TS:13 APL-12:- LM:19 AGN:34 AGN-R:16 ATS-R:13
+NIST Rat43 (start 2)                         GN:6 TS:5 APL-12:229 LM:6 AGN:10 AGN-R:6 ATS-R:5
+experiments/agnlib/problems.py:193: RuntimeWarning: overflow encountered in exp
+  "BoxBOD": (lambda b, x: b[0] * (1 - np.exp(-b[1] * x)),
+NIST BoxBOD (start 1)                        GN:11 TS:10 APL-12:- LM:18 AGN:16 AGN-R:10 ATS-R:9
+NIST BoxBOD (start 2)                        GN:11 TS:11 APL-12:2246 LM:8 AGN:20 AGN-R:12 ATS-R:11
+NIST Bennett5 (start 1)                      GN:420 TS:413 APL-12:- LM:771 AGN:838 AGN-R:367 ATS-R:363
+NIST Bennett5 (start 2)                      GN:766 TS:761 APL-12:- LM:280 AGN:1530 AGN-R:670 ATS-R:667
+experiments/agnlib/problems.py:219: RuntimeWarning: overflow encountered in exp
+  "MGH10": (lambda b, x: b[0] * np.exp(b[1] / (x + b[2])),
+NIST MGH10 (start 1)                         GN:- TS:- APL-12:- LM:- AGN:- AGN-R:- ATS-R:-
+NIST MGH10 (start 2)                         GN:214 TS:208 APL-12:- LM:112 AGN:426 AGN-R:188 ATS-R:183
+NIST Lanczos1 (start 1)                      GN:199 TS:147 APL-12:562 LM:96 AGN:397 AGN-R:174 ATS-R:131
+NIST Lanczos1 (start 2)                      GN:126 TS:125 APL-12:571 LM:8 AGN:274 AGN-R:112 ATS-R:112
+Nesterov-Chebyshev-Rosenbrock (n=6)          GN:569 TS:559 APL-8:- APL-12:- LM:472 AGN:466 AGN-R:502 ATS-R:495
+Nesterov-Chebyshev-Rosenbrock (n=8)          GN:4198 TS:4191 APL-8:- APL-12:- LM:3494 AGN:3219 AGN-R:3726 ATS-R:3708
+Soft Bellman residual (|S|=60, gamma=0.95)   GN:7 TS:7 APL-8:- APL-12:344 LM:5 AGN:12 AGN-R:7 ATS-R:7
+Softplus regression (m=1000, n=100, cond=100 GN:12 TS:12 APL-8:- APL-12:- LM:8 AGN:22 AGN-R:12 ATS-R:12
+UCI WDBC logistic residuals (mu=0.01)        GN:17 TS:16 APL-8:- APL-12:- LM:23 AGN:31 AGN-R:17 ATS-R:18
+UCI WDBC logistic residuals (mu=0.0001)      GN:24 TS:25 APL-8:- APL-12:- LM:27 AGN:45 AGN-R:24 ATS-R:25
+UCI WDBC l1-logistic (lam=0.001)             GN:1063 APL-8:- APL-12:- AGN:2112 AGN-R:460
+UCI WDBC l1-logistic (lam=0.0001)            GN:- APL-8:- APL-12:- AGN:- AGN-R:2616
+Synthetic l1-logistic (N=2000, n=400, rho=0. GN:1356 APL-8:- APL-12:- AGN:1520 AGN-R:528
+total 297.5s

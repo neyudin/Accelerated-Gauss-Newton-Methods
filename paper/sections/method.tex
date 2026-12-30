@@ -1,0 +1,69 @@
+\section{Accelerated Gauss--Newton Methods}
+\label{sec:method}
+
+The accelerated methods keep two sequences. The iterates $x_k$ carry the objective values, and the
+auxiliary points $v_k$ carry the momentum. With the weights $a_k=\frac{2}{k+1}$, the GN step is
+taken from the \emph{extrapolated point} $y_k=(1-a_k)\,x_{k-1}+a_k\,v_{k-1}$, as in the accelerated
+prox-linear method of \citet{drusvyatskiy2019efficiency}. The auxiliary point moves by the
+\emph{momentum step}
+\begin{multline}\label{eq:aux}
+ V_{M,a}(y,v)=\argmin_{w}\Bigl\{\phi\bigl(F(y)+aJ(y)(w-v)\bigr)\\
+ +a\,g(w)+\frac{Ma^{2}}{2}\norm{w-v}^{2}\Bigr\},
+\end{multline}
+which uses the linearization at $y$ a second time. For $g=0$ it has the closed form
+$V_{M,a}(y,v)=v+\frac1a\bigl(T_M(y)-y\bigr)$: the auxiliary point takes the GN direction computed at
+$y$, stretched by the factor $\frac1a=\frac{k+1}{2}$. These long steps make the method fast on
+convex-like problems and can make it overshoot elsewhere.
+
+\begin{algorithm}[ht]
+\caption{\algname{AGN}: accelerated Gauss--Newton method}
+\label{alg:agn}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} $x_0\in\dom g$, $H_0>0$. Set $v_0=x_0$, $M_0=0$.
+\FOR{$k=1,2,\dots$}
+\STATE $a_k=\frac{2}{k+1}$, \ $y_k=(1-a_k)x_{k-1}+a_kv_{k-1}$
+\STATE linearize at $y_k$: compute $F(y_k)$ and $J(y_k)$
+\STATE backtrack from $\frac12H_{k-1}$: find $H_k$ such that $z_k=T_{H_k}(y_k)$ passes \eqref{eq:test}
+\STATE $M_k=\max\{M_{k-1},H_k\}$, \ $v_k=V_{M_k,a_k}(y_k,v_{k-1})$
+\IF{$f(y_k)\le f(x_{k-1})$}
+\STATE $x_k=z_k$
+\ELSE
+\STATE linearize at $x_{k-1}$, backtrack from $\frac12H_k$: $w_k=T_{H'}(x_{k-1})$ passes \eqref{eq:test}
+\STATE $x_k=$ the better of $z_k$ and $w_k$
+\ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[ht]
+\caption{\algname{AGN-R}: the restart variant}
+\label{alg:agnr}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} $x_0\in\dom g$, $H_0>0$. Set $v_0=x_0$, $M_0=0$, $k=0$.
+\FOR{$i=1,2,\dots$}
+\STATE $k\gets k+1$, \ $a_k=\frac2{k+1}$, \ $y=(1-a_k)x_{i-1}+a_kv_{i-1}$
+\STATE compute the residual $F(y)$
+\IF{$f(y)>f(x_{i-1})$}
+\STATE restart: $k\gets1$, \ $a_k=1$, \ $y=v_{i-1}=x_{i-1}$, \ $M_{i-1}=0$
+\ENDIF
+\STATE compute $J(y)$; backtrack from $\frac12H_{i-1}$: $H_i$ and $x_i=T_{H_i}(y)$
+\STATE $M_i=\max\{M_{i-1},H_i\}$, \ $v_i=V_{M_i,a_k}(y,v_{i-1})$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{\Cref{alg:agn}: compare, then safeguard.} The method needs $F(y_k)$ for its
+linearization anyway, so the comparison in line~7 is free. If it succeeds, the iteration is that of
+the accelerated prox-linear method. If it fails, a second linearization gives a plain GN step from
+$x_{k-1}$, and the better of the two points is kept.
+
+\paragraph{\Cref{alg:agnr}: compare, then restart.} The method looks at the residual at the
+extrapolated point before it computes a Jacobian. If the point is worse than the current iterate,
+the momentum is dropped and the iteration is a plain GN step. Each iteration therefore uses exactly
+one Jacobian.
+
+\paragraph{Two curvatures.} The GN step uses the curvature $H_k$ found by backtracking, which
+follows the local behavior of the Jacobian and may decrease. The momentum step uses the largest
+accepted curvature $M_k$, which never decreases. Backtracking costs one residual evaluation per
+trial, about two trials per iteration on average (\cref{lem:backtracking}); for systems both
+updates share one factorization (\cref{app:implementation}).
